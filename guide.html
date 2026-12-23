@@ -48,7 +48,7 @@
     <div class="photo-grid">
       <figure>
         <img src="board.jpg" alt="Плата контроллера">
-        <figcaption>Плата ESP-12F Relay X2 с подключенными датчиками и SSR</figcaption>
+        <figcaption>Плата ESP-12F Relay X2 для подключения датчиков и SSR</figcaption>
       </figure>
       <figure>
         <img src="screen_hub.jpg" alt="Главное меню">
@@ -62,13 +62,22 @@
         <img src="screen_pid.jpg" alt="График нагрева">
         <figcaption>Живой график температуры и мощности ТЭНа</figcaption>
       </figure>
+	  <figure>
+        <img src="PinINpinOut.jpg" alt="График нагрева">
+        <figcaption>Распиновка (скрин из кода)</figcaption>
+      </figure>
+    	 <figure>
+        <img src="wd1mini.jpg" alt="График нагрева">
+        <figcaption>Если не нужны ни какие реле, то вполне хватит и такой железки d1 mini</figcaption>
+      </figure>
     </div>
   </div>
+
 
   <h2>3. Подключение датчиков и силовой части</h2>
   <div class="card">
     <ul>
-      <li><b>Питание MAX6675 и DS18B20:</b> строго <b>3.3 В</b> (<code>3V3</code>). Между линией данных <code>IO13</code> и <code>3V3</code> установите подтягивающий резистор <b>4.7 кОм</b>.</li>
+      <li><b>Питание MAX6675 и DS18B20:</b> строго <b>3.3 В</b> (<code>3V3</code>). Для DS18B20 между линией данных <code>IO13</code> и <code>3V3</code> установите подтягивающий резистор <b>4.7 кОм</b>.</li>
       <li><b>Джамперы реле (для ESP-12F Relay X2):</b> установите перемычки на контакты <code>RY1</code> (IO5 — дымогенератор) и <code>RY2</code> (IO4 — вентилятор).</li>
       <li><b>Лимит мощности ТЭНа:</b> для автоклава рекомендуется выставить ограничение <b>45–50%</b> в настройках ПИД — это обеспечивает плавный прогрев банок без термошока.</li>
     </ul>
