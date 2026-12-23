@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThermoPRO MEGA 6-в-1 — Универсальная прошивка и контроллер для автоклава, коптильни и духовки на ESP8266</title>
+<meta name="description" content="Профессиональная прошивка ThermoPRO MEGA 6-в-1 для ESP8266 (WeMos D1 Mini, ESP-12F). Автоклав (пар/вода/реторт), 4-этапная коптильня с парогенератором и щупом, духовой и сушильный шкаф, бойлер, термостат. Бесплатная демо-версия.">
+<meta name="keywords" content="автоматика для автоклава своими руками, контроллер коптильни esp8266, пид регулятор для духовки, прошивка автоклава wemos d1, автоматика для реторт пакетов, термоконтроллер 6 в 1, thermopro mega, автоматика для сушильного шкафа, парогенератор коптильни автоматика">
+<style>
+  :root { --bg:#0d1015; --card:#171b22; --acc:#3b82f6; --grn:#10b981; --yel:#f59e0b; --txt:#f3f4f6; --mut:#9ca3af; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--txt); margin: 0; line-height: 1.5; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 20px; }
+  header { text-align: center; padding: 40px 10px 30px; border-bottom: 1px solid #262c36; }
+  .badge { display: inline-block; background: rgba(59,130,246,0.15); color: var(--acc); border: 1px solid var(--acc); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 12px; }
+  h1 { font-size: 32px; margin: 0 0 12px; line-height: 1.2; }
+  .lead { color: var(--mut); font-size: 16px; max-width: 680px; margin: 0 auto 24px; }
+  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { padding: 14px 24px; border-radius: 10px; font-weight: bold; text-decoration: none; font-size: 15px; display: inline-block; cursor: pointer; border: none; }
+  .btn-primary { background: var(--grn); color: #fff; }
+  .btn-sec { background: #262c36; color: #fff; }
+  h2 { font-size: 24px; margin: 40px 0 16px; border-left: 4px solid var(--acc); padding-left: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid #262c36; border-radius: 14px; padding: 18px; }
+  .ico { font-size: 28px; margin-bottom: 8px; display: block; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--mut); font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; font-size: 14px; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #262c36; }
+  th { background: #1f242e; color: var(--acc); }
+  .calc-box { background: var(--card); border: 1px solid var(--acc); border-radius: 14px; padding: 20px; margin-top: 20px; }
+  .chk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 14px 0; }
+  .chk-item { background: #11141a; padding: 10px 12px; border-radius: 8px; border: 1px solid #2d333f; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .total-line { font-size: 22px; font-weight: 800; color: var(--grn); margin-top: 12px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 30px; }
+  .tag { background: #171b22; color: #6b7280; font-size: 11px; padding: 4px 8px; border-radius: 6px; }
+  footer { text-align: center; color: #6b7280; font-size: 13px; padding: 30px 0; border-top: 1px solid #262c36; margin-top: 40px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="badge">ПРОШИВКА ДЛЯ ESP8266 / WEMOS D1 / ESP-12F</div>
+    <h1>ThermoPRO MEGA 6-в-1</h1>
+    <p class="lead">
+      Профессиональный термоконтроллер с веб-интерфейсом на смартфоне, ПИД-регулированием, поддержкой двух датчиков (камера + щуп в продукт) и управлением 4 силовыми каналами. Попробуйте бесплатно в демо-режиме прямо сейчас!
+    </p>
+    <div class="btn-row">
+      <a href="#download" class="btn btn-primary">⬇️ Скачать Демо-прошивку (.BIN)</a>
+      <a href="#wiring" class="btn btn-sec">🔌 Схема подключения</a>
+      <a href="#calc" class="btn btn-sec">🔑 Заказать ключ активации</a>
+    </div>
+  </header>
+
+  <h2>6 приборов в одной прошивке</h2>
+  <div class="grid3">
+    <div class="card">
+      <span class="ico">🥫</span>
+      <h3>1. Автоклав (Пар / Вода / Реторт)</h3>
+      <p>Автоматическая продувка паром, звуковой сигнал закрытия крана, контроль остывания (85°C для стекла и 45°C для реторт-пакетов), лимит мощности ТЭНа для плавного прогрева банок.</p>
+    </div>
+    <div class="card">
+      <span class="ico">🔥</span>
+      <h3>2. Духовой шкаф</h3>
+      <p>Точный ПИД-нагрев до 250°C, автостоп готовки по достижении заданной температуры внутри куска мяса (по щупу) и автоматический переход в режим подогрева (HOLD).</p>
+    </div>
+    <div class="card">
+      <span class="ico">🥓</span>
+      <h3>3. Коптильня (4 этапа + Пар)</h3>
+      <p>Промышленный цикл: Отепление → Обсушка (с вентилятором) → Копчение (автозапуск дымогенератора) → Варка паром (управление парогенератором) с автостопом по щупу внутри батона.</p>
+    </div>
+    <div class="card">
+      <span class="ico">🍏</span>
+      <h3>4. Сушильный шкаф (Дегидратор)</h3>
+      <p>Плавное удержание температуры 30–90°C без пересушивания продукта, постоянная работа конвекции и таймеры до 24 часов для фруктов, овощей, грибов и джерков.</p>
+    </div>
+    <div class="card">
+      <span class="ico">🚿</span>
+      <h3>5. Режим Бойлера</h3>
+      <p>Непрерывное поддержание горячей воды с настраиваемым гистерезисом и готовыми пресетами (Эконом, Комфорт, Антилегионелла).</p>
+    </div>
+    <div class="card">
+      <span class="ico">🌡️</span>
+      <h3>6. Универсальный Термостат</h3>
+      <p>Работа на «Нагрев» или «Охлаждение» с точным гистерезисом от 0.2°C. Идеально для расстойки теста, брожения, инкубатора или вентиляции погреба.</p>
+    </div>
+  </div>
+
+  <h2>Ключевые фишки системы</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3>📱 Управление со смартфона</h3>
+      <p>Работает как в домашней Wi-Fi сети, так и как автономная точка доступа без интернета. Живые графики температуры и мощности, звуковые оповещения в браузере, 30 ячеек памяти рецептов.</p>
+    </div>
+    <div class="card">
+      <h3>🔌 Универсальные датчики</h3>
+      <p>Выбор датчиков прямо из меню: термопара <b>MAX6675</b>, цифровые <b>DS18B20</b> (со сканером адресов и привязкой нагревом руки) или термисторы <b>NTC 100K</b>.</p>
+    </div>
+    <div class="card">
+      <h3>🛡️ Многоуровневая защита</h3>
+      <p>Контроль обрыва и «залипания» датчика при нагреве (авария при отсутствии роста температуры), защита от перегрева и аппаратный Watchdog.</p>
+    </div>
+  </div>
+
+  <h2 id="wiring">Схема подключения (ESP-12F Relay X2 / WeMos D1)</h2>
+  <table>
+    <tr><th>Пин ESP8266</th><th>Назначение</th><th>Подключаемое оборудование</th></tr>
+    <tr><td><b>IO15 (D8)</b></td><td>Канал 1 (ШИМ / ПИД)</td><td>Твердотельное реле (SSR) основного ТЭНа</td></tr>
+    <tr><td><b>IO2 (D4)</b></td><td>Канал 2 (ШИМ / ПИД)</td><td>Твердотельное реле (SSR) парогенератора (водяной ТЭН)</td></tr>
+    <tr><td><b>IO5 (D1)</b></td><td>Канал 3 (Реле 1)</td><td>Компрессор дымогенератора (джампер RY1)</td></tr>
+    <tr><td><b>IO4 (D2)</b></td><td>Канал 4 (Реле 2)</td><td>Вентилятор конвекции / вытяжки / охлаждения (джампер RY2)</td></tr>
+    <tr><td><b>IO14 / IO12 / IO13</b></td><td>Датчики (Шина SPI + 1-Wire)</td><td>MAX6675 (SCK, SO, CS) + DS18B20 (DATA на IO13 с резистором 4.7 кОм к 3.3V)</td></tr>
+    <tr><td><b>ADC (A0)</b></td><td>Аналоговый вход</td><td>Термощуп NTC 100K (через делитель напряжения)</td></tr>
+    <tr><td><b>IO0 (D3)</b></td><td>Кнопка управления (на GND)</td><td>Короткое нажатие — подтверждение крана; удержание 2 сек — СТОП</td></tr>
+  </table>
+
+  <h2 id="download">Как попробовать бесплатно (Демо-режим 15%)</h2>
+  <div class="card">
+    <p style="color:#fff; margin-bottom:10px;">
+      Вы можете скачать единый образ прошивки <b>ThermoPRO_MEGA_DEMO.bin</b> (4 МБ) и зашить его в любую плату ESP8266 (4 МБ Flash) через бесплатную программу <b>NodeMCU PyFlasher</b> по адресу <code>0x00000</code>.
+    </p>
+    <p>
+      В демо-версии доступны <b>все 6 приборов</b>, настройки датчиков, графики и пресеты, но выходная мощность ограничена <b>15%</b> для проверки схемы. Чтобы снять ограничение на нужные вам режимы — выберите их в калькуляторе ниже и при заказе пришлите <b>Код устройства</b> из нижней карточки выбранного прибора (вида <code>TP-XXXXXX-M1</code>).
+    </p>
+    <div style="margin-top:14px;">
+      <!-- ЗАМЕНИТЕ # НА ССЫЛКУ НА ВАШ ФАЙЛ ThermoPRO_MEGA_DEMO.bin -->
+      <a href="#" class="btn btn-primary">⬇️ Скачать ThermoPRO_MEGA_DEMO.bin (4 МБ)</a>
+    </div>
+  </div>
+
+  <h2 id="calc">Калькулятор активации модулей</h2>
+  <div class="calc-box">
+    <p style="margin-top:0; color:var(--mut); font-size:14px;">Отметьте режимы, которые хотите разблокировать на 100% мощности (оплата только за нужные функции):</p>
+    <div class="chk-grid">
+      <label class="chk-item"><input type="checkbox" value="500" onchange="calcTotal()" checked> 🥫 Автоклав (M1) — 700 ₽</label>
+      <label class="chk-item"><input type="checkbox" value="400" onchange="calcTotal()"> 🔥 Духовой шкаф (M2) — 600 ₽</label>
+      <label class="chk-item"><input type="checkbox" value="500" onchange="calcTotal()"> 🥓 Коптильня 4-этап. (M4) — 700 ₽</label>
+      <label class="chk-item"><input type="checkbox" value="300" onchange="calcTotal()"> 🍏 Сушильный шкаф (M3) — 500 ₽</label>
+      <label class="chk-item"><input type="checkbox" value="200" onchange="calcTotal()"> 🚿 Бойлер (M5) — 300 ₽</label>
+      <label class="chk-item"><input type="checkbox" value="200" onchange="calcTotal()"> 🌡️ Термостат (M6) — 300 ₽</label>
+    </div>
+     <div class="total-line">Итого за выбранные модули: <span id="sumTxt">500</span> ₽</div>
+    <p style="font-size:12px; color:var(--mut); margin-top:6px;">При заказе всех 6 модулей сразу — автоматическая скидка 20%!</p>
+    <div style="margin-top:14px;">
+      <a href="https://t.me" target="_blank" class="btn btn-primary">✉️ Написать автору в Telegram за ключом</a>
+    </div>
+  </div>
+
+  <div class="tags">
+    <span class="tag">#автоклав</span>
+    <span class="tag">#автоматикаавтоклава</span>
+    <span class="tag">#коптильнясвоимируками</span>
+    <span class="tag">#термодымоваякамера</span>
+    <span class="tag">#esp8266</span>
+    <span class="tag">#wemosd1mini</span>
+    <span class="tag">#пидрегулятор</span>
+    <span class="tag">#ретортпакеты</span>
+    <span class="tag">#тушенкававтоклаве</span>
+    <span class="tag">#дегидратор</span>
+    <span class="tag">#сушильныйшкаф</span>
+    <span class="tag">#термостат</span>
+    <span class="tag">#умныйдом</span>
+    <span class="tag">#diyэлектроника</span>
+    <span class="tag">#парогенератор</span>
+  </div>
+
+  <footer>
+    ThermoPRO MEGA 6-в-1 © 2026 | Разработка прошивок и автоматики для пищевого производства
+  </footer>
+</div>
+
+<script>
+function calcTotal() {
+  let boxes = document.querySelectorAll(".chk-item input:checked");
+  let sum = 0;
+  boxes.forEach(b => sum += parseInt(b.value));
+  if (boxes.length === 6) sum = Math.round(sum * 0.8);
+  document.getElementById("sumTxt").innerText = sum;
+}
+</script>
+</body>
+</html>
