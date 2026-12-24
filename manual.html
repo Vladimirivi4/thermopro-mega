@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Руководство по подключению и эксплуатации — ThermoPRO MEGA 6-в-1</title>
+<style>
+  :root { --bg:#0d1015; --card:#171b22; --acc:#3b82f6; --grn:#10b981; --yel:#f59e0b; --red:#ef4444; --txt:#f3f4f6; --mut:#9ca3af; --brd:#262c36; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--txt); margin: 0; line-height: 1.55; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 20px; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--brd); margin-bottom: 24px; }
+  .btn { padding: 10px 18px; border-radius: 8px; font-weight: bold; text-decoration: none; font-size: 14px; cursor: pointer; border: none; display: inline-block; }
+  .btn-sec { background: #262c36; color: #fff; }
+  .btn-print { background: var(--grn); color: #fff; }
+  .hero { background: var(--card); border: 1px solid var(--acc); border-radius: 14px; padding: 22px; margin-bottom: 24px; }
+  .motto { color: var(--yel); font-weight: bold; font-style: italic; font-size: 15px; margin-top: 8px; }
+  h1 { margin: 0 0 8px; font-size: 26px; }
+  h2 { font-size: 20px; margin: 32px 0 12px; border-left: 4px solid var(--acc); padding-left: 12px; }
+  .card { background: var(--card); border: 1px solid var(--brd); border-radius: 12px; padding: 18px; margin-bottom: 16px; break-inside: avoid; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; color: #fff; }
+  .card p, .card li { color: var(--mut); font-size: 14px; margin: 6px 0; }
+  .card b { color: #fff; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; font-size: 13px; margin-bottom: 18px; break-inside: avoid; }
+  th, td { padding: 10px 12px; text-align: left; border: 1px solid var(--brd); }
+  th { background: #1f242e; color: var(--acc); }
+  .svg-box { background: #11141a; border: 1px solid var(--brd); border-radius: 12px; padding: 14px; text-align: center; margin: 14px 0; overflow-x: auto; break-inside: avoid; }
+  code { background: #11141a; padding: 2px 5px; border-radius: 4px; color: var(--grn); font-size: 13px; border: 1px solid var(--brd); }
+  footer { text-align: center; color: var(--mut); font-size: 12px; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--brd); }
+
+  /* СТИЛИ ДЛЯ СОХРАНЕНИЯ В PDF / ПЕЧАТИ (Светлая тема А4 без лишних кнопок) */
+  @media print {
+    body { background: #fff !important; color: #111 !important; font-size: 11pt; }
+    .no-print { display: none !important; }
+    .wrap { max-width: 100%; padding: 0; }
+    .card, .hero, table, .svg-box { background: #fff !important; border: 1px solid #ccc !important; color: #111 !important; }
+    .card h3, .card b, h1, h2 { color: #000 !important; }
+    .card p, .card li, footer { color: #333 !important; }
+    th { background: #eef2f7 !important; color: #000 !important; }
+    td, th { border: 1px solid #bbb !important; }
+    code { background: #f3f4f6 !important; color: #000 !important; border: 1px solid #ccc !important; }
+    svg text { fill: #111 !important; }
+    svg rect.box-bg { fill: #f8fafc !important; stroke: #333 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar no-print">
+    <a href="index.html" class="btn btn-sec">⬅️ На главную</a>
+    <button onclick="window.print()" class="btn btn-print">🖨️ Сохранить как PDF / Распечатать</button>
+  </div>
+
+  <div class="hero">
+    <h1>ThermoPRO MEGA 6-в-1 — Технический мануал</h1>
+    <div style="font-size:14px; color:var(--mut);">Руководство по сборке, распиновке, подключению силовой части и эксплуатации всех режимов</div>
+    <div class="motto">«Мы можем лучше, но делать надо своими руками!!!»</div>
+    <div style="font-size:12px; color:var(--acc); margin-top:6px;">Официальная страница проекта: https://vladimirivi4.github.io/thermopro-mega/</div>
+  </div>
+
+  <h2>1. Общая структурная схема контроллера (ESP-12F Relay X2 / WeMos D1)</h2>
+  <div class="svg-box">
+    <svg width="820" height="280" viewBox="0 0 820 280" xmlns="http://w3.org">
+      <!-- Левый блок: Датчики и управление -->
+      <rect class="box-bg" x="10" y="15" width="230" height="55" rx="8" fill="#171b22" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="22" y="37" fill="#fff" font-size="12" font-weight="bold">Термопара MAX6675 (SPI)</text>
+      <text x="22" y="55" fill="#9ca3af" font-size="11">SCK=IO14, SO=IO12, CS=IO13, 3.3V</text>
+
+      <rect class="box-bg" x="10" y="82" width="230" height="55" rx="8" fill="#171b22" stroke="#10b981" stroke-width="1.5"/>
+      <text x="22" y="104" fill="#fff" font-size="12" font-weight="bold">Датчики DS18B20 (1-Wire)</text>
+      <text x="22" y="122" fill="#9ca3af" font-size="11">DATA=IO13 + резистор 4.7 кОм к 3.3V</text>
+
+      <rect class="box-bg" x="10" y="149" width="230" height="55" rx="8" fill="#171b22" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="22" y="171" fill="#fff" font-size="12" font-weight="bold">Щуп NTC 100K (Аналоговый)</text>
+      <text x="22" y="189" fill="#9ca3af" font-size="11">Вход ADC (A0) через делитель</text>
+
+      <rect class="box-bg" x="10" y="216" width="230" height="50" rx="8" fill="#171b22" stroke="#9ca3af" stroke-width="1.5"/>
+      <text x="22" y="237" fill="#fff" font-size="12" font-weight="bold">Кнопка IO0 + LED TXD (IO1)</text>
+      <text x="22" y="254" fill="#9ca3af" font-size="11">Кнопка на GND; LED через 330 Ом</text>
+
+      <!-- Линии слева в центр -->
+      <line x1="240" y1="42" x2="310" y2="65" stroke="#3b82f6" stroke-width="2"/>
+      <line x1="240" y1="110" x2="310" y2="115" stroke="#10b981" stroke-width="2"/>
+      <line x1="240" y1="176" x2="310" y2="165" stroke="#f59e0b" stroke-width="2"/>
+      <line x1="240" y1="241" x2="310" y2="215" stroke="#9ca3af" stroke-width="2"/>
+
+      <!-- Центральный блок: ESP8266 -->
+      <rect class="box-bg" x="310" y="30" width="200" height="220" rx="12" fill="#1f242e" stroke="#3b82f6" stroke-width="2.5"/>
+      <text x="410" y="65" fill="#fff" font-size="15" font-weight="bold" text-anchor="middle">ESP8266</text>
+      <text x="410" y="85" fill="#3b82f6" font-size="12" font-weight="bold" text-anchor="middle">ESP-12F Relay X2</text>
+      <text x="410" y="115" fill="#9ca3af" font-size="11" text-anchor="middle">Питание: Hi-Link 3W (5V)</text>
+      <text x="410" y="135" fill="#9ca3af" font-size="11" text-anchor="middle">Wi-Fi точка + Клиент</text>
+      <text x="410" y="155" fill="#9ca3af" font-size="11" text-anchor="middle">ПИД + НЧ-ШИМ (Zero-Cross)</text>
+      <text x="410" y="175" fill="#9ca3af" font-size="11" text-anchor="middle">Watchdog + Защита датчиков</text>
+      <text x="410" y="215" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">Веб-пульт в браузере</text>
+
+      <!-- Линии из центра вправо -->
+      <line x1="510" y1="65" x2="580" y2="42" stroke="#ef4444" stroke-width="2"/>
+      <line x1="510" y1="115" x2="580" y2="110" stroke="#3b82f6" stroke-width="2"/>
+      <line x1="510" y1="165" x2="580" y2="176" stroke="#f59e0b" stroke-width="2"/>
+      <line x1="510" y1="215" x2="580" y2="241" stroke="#10b981" stroke-width="2"/>
+
+      <!-- Правый блок: 4 силовых канала -->
+      <rect class="box-bg" x="580" y="15" width="230" height="55" rx="8" fill="#171b22" stroke="#ef4444" stroke-width="1.5"/>
+      <text x="592" y="37" fill="#fff" font-size="12" font-weight="bold">Канал 1: IO15 (D8) → SSR №1</text>
+      <text x="592" y="55" fill="#9ca3af" font-size="11">Основной ТЭН (ПИД / ШИМ / Гист.)</text>
+
+      <rect class="box-bg" x="580" y="82" width="230" height="55" rx="8" fill="#171b22" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="592" y="104" fill="#fff" font-size="12" font-weight="bold">Канал 2: IO2 (D4) → SSR №2</text>
+      <text x="592" y="122" fill="#9ca3af" font-size="11">Парогенератор ИЛИ Блок статики</text>
+
+      <rect class="box-bg" x="580" y="149" width="230" height="55" rx="8" fill="#171b22" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="592" y="171" fill="#fff" font-size="12" font-weight="bold">Канал 3: IO5 (D1) → Реле RY1</text>
+      <text x="592" y="189" fill="#9ca3af" font-size="11">Компрессор дымогенератора</text>
+
+      <rect class="box-bg" x="580" y="216" width="230" height="50" rx="8" fill="#171b22" stroke="#10b981" stroke-width="1.5"/>
+      <text x="592" y="237" fill="#fff" font-size="12" font-weight="bold">Канал 4: IO4 (D2) → Реле RY2</text>
+      <text x="592" y="254" fill="#9ca3af" font-size="11">Вентилятор конвекции / вытяжки</text>
+    </svg>
+  </div>
+
+  <h2>2. Матрица распределения 4 силовых каналов по режимам</h2>
+  <table>
+    <tr>
+      <th>Прибор и режим</th>
+      <th>Канал 1: IO15 (SSR №1)</th>
+      <th>Канал 2: IO2 (SSR №2)</th>
+      <th>Канал 3: RY1 (IO5)</th>
+      <th>Канал 4: RY2 (IO4)</th>
+    </tr>
+    <tr>
+      <td><b>M1. Автоклав</b> (Пар / Вода / Реторт)</td>
+      <td>Основной ТЭН (ПИД + лимит %)</td>
+      <td>Не используется</td>
+      <td>Не используется</td>
+      <td>Не используется</td>
+    </tr>
+    <tr>
+      <td><b>M2. Духовой шкаф</b> (+ Щуп + HOLD)</td>
+      <td>ТЭН духовки (ПИД + HOLD)</td>
+      <td>Не используется</td>
+      <td>Не используется</td>
+      <td>Вентилятор конвекции (вкл. при работе)</td>
+    </tr>
+    <tr>
+      <td><b>M3. Сушильный шкаф</b> (Дегидратор)</td>
+      <td>ТЭН сушилки (Мягкий ПИД)</td>
+      <td>Не используется</td>
+      <td>Не используется</td>
+      <td>Вентилятор обдува (постоянно в цикле)</td>
+    </tr>
+    <tr>
+      <td><b>M4. Коптильня (Классика, 4 этапа)</b></td>
+      <td>Основной ТЭН камеры (ПИД)</td>
+      <td>ТЭН парогенератора (Этап 4, %)</td>
+      <td>Компрессор дыма (Этап 3)</td>
+      <td>Вентилятор обсушки (Этапы 1–2)</td>
+    </tr>
+      <tr>
+      <td><b>M4. Коптильня (Электростатика)</b></td>
+      <td>Подогрев камеры (если цель > 0°C)</td>
+      <td>Блок высокого напряжения 15–25 кВ</td>
+      <td>Компрессор дыма (Фаза дыма)</td>
+      <td>Вытяжка / Проветривание в конце</td>
+    </tr>
+    <tr>
+      <td><b>M5. Бойлер</b></td>
+      <td>ТЭН бойлера (Релейный гист.)</td>
+      <td>Не используется</td>
+      <td>Не используется</td>
+      <td>Не используется</td>
+    </tr>
+    <tr>
+      <td><b>M6. Термостат (Нагрев / Охлаждение)</b></td>
+      <td>Нагреватель ИЛИ Охладитель</td>
+      <td>Не используется</td>
+      <td>Не используется</td>
+      <td>Вент. вытяжки (в режиме Охлаждение)</td>
+    </tr>
+    <tr>
+      <td><b>M6. Термостат (ПИД-Инкубатор ±0.1°C)</b></td>
+      <td>Нагреватель инкубатора (ПИД-ШИМ)</td>
+      <td>Не используется</td>
+      <td>Не используется</td>
+      <td>Аварийное проветривание (> +0.5°C)</td>
+    </tr>
+  </table>
+
+  <h2>3. Детальное подключение и логика работы каждого прибора</h2>
+
+  <div class="card">
+    <h3>🥫 M1. Автоклав (Пар / Вода / Реторт-пакеты)</h3>
+    <p><b>Подключение:</b> Твердотельное реле <code>SSR-40DA</code> / <code>SSR-60DA</code> на радиаторе подключается плюсом <code>(+)</code> к <b>IO15</b>, минусом <code>(-)</code> к <b>GND</b>. Датчик температуры устанавливается в глухую нержавеющую гильзу бака с каплей термопасты КПТ-8.</p>
+    <p><b>Логика работы:</b> В режиме <b>«ПАР»</b> бак греется до 100°C, выдерживает продувку паром (по умолчанию 180 сек), затем снижает мощность до 30% и подаёт звуковой сигнал для закрытия крана. После подтверждения (кнопкой в браузере или физической кнопкой на <b>IO0</b>) выходит на температуру стерилизации, отрабатывает таймер и контролирует безопасное остывание (до <b>85°C</b> для стекла или <b>45°C</b> для реторт-пакетов). В режиме <b>«ВОДА»</b> этап продувки пропускается.</p>
+  </div>
+
+  <div class="card">
+    <h3>🔥 M2. Духовой шкаф и 🍏 M3. Сушильный шкаф</h3>
+    <p><b>Подключение:</b> Основной ТЭН подключается через <b>SSR №1 (IO15)</b>. Вентилятор конвекции (220 В) коммутируется через встроенное реле <b>RY2 (IO4)</b> (перемычка RY2 на плате установлена). Для духовки во второй канал датчиков подключается погружной щуп в центр мяса.</p>
+    <p><b>Логика работы:</b> В духовке при достижении заданной внутренней температуры продукта по щупу (например, 70°C) готовка досрочно завершается, и включается режим подогрева <b>HOLD</b> (поддержание 60–65°C до прихода пользователя, макс. 4 часа). В сушилке вентилятор обдува работает непрерывно весь цикл (до 24 часов).</p>
+  </div>
+
+  <div class="card">
+    <h3>🥓 M4. Коптильня 2-в-1 (Классическая и Электростатическая)</h3>
+    <p><b>Подключение для Классики:</b> Основной ТЭН камеры → <b>SSR №1 (IO15)</b>; ТЭН парогенератора → <b>SSR №2 (IO2)</b>; Компрессор дымогенератора → встроенное реле <b>RY1 (IO5)</b>; Вентилятор конвекции/вытяжки → реле <b>RY2 (IO4)</b>.</p>
+    <p><b>Подключение для Электростатики:</b> Вход питания высоковольтного блока (15–25 кВ) коммутируется через <b>SSR №2 (IO2)</b> (либо через оптопару/реле на пин IO2). На 4-м этапе классики или в фазе осаждения электростатики контроллер подаёт 100% сигнал на IO2, а в фазе подачи дыма включает компрессор через <b>RY1</b>.</p>
+  </div>
+
+  <div class="card">
+    <h3>🚿 M5. Бойлер и 🌡️ M6. Термостат / ПИД-Инкубатор (±0.1°C)</h3>
+    <p><b>Подключение:</b> Нагреватель (или охладитель) подключается к <b>Каналу 1 (IO15)</b>. Для режима <b>«ПИД-Инкубатор»</b> рекомендуется использовать твердотельное реле <b>SSR</b> (бесшумная коммутация без износа контактов) и подключить вентилятор проветривания камеры к реле <b>RY2 (IO4)</b>.</p>
+    <p><b>Логика работы:</b> В режиме <b>«ПИД-Нагрев (Инкубатор)»</b> температура задаётся с шагом <b>0.1°C</b> (например, 37.8°C) и удерживается плавным ПИД-ШИМ алгоритмом. Если температура превысит уставку на <b>+0.5°C</b>, автоматически включится вентилятор проветривания на реле <b>RY2</b> до возврата температуры в норму.</p>
+  </div>
+
+  <h2>4. Сигналы светодиода (TXD / IO1) и встроенные защиты</h2>
+  <div class="card">
+    <ul>
+      <li><b>Светодиод не горит:</b> Ожидание (готов к запуску).</li>
+      <li><b>Мигает 1 раз/сек:</b> Идёт активный рабочий цикл.</li>
+      <li><b>Мигает 3 раза/сек:</b> Автоклав ждёт закрытия крана и подтверждения.</li>
+      <li><b>Горит постоянно:</b> Процесс завершён (<code>ГОТОВО!</code>).</li>
+      <li><b>Частые тревожные вспышки:</b> Аварийная остановка (обрыв датчика, отсутствие роста температуры за 3 минуты при нагреве ≥30%, перегрев). Все силовые каналы мгновенно обесточены.</li>
+    </ul>
+  </div>
+
+  <footer>
+    ThermoPRO MEGA 6-в-1 © 2026 | Девиз: «Мы можем лучше, но делать надо своими руками!!!» | vladimirivi4.github.io/thermopro-mega
+  </footer>
+</div>
+</body>
+</html>
