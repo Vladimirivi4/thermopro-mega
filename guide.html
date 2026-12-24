@@ -142,6 +142,115 @@
       <td style="padding:12px;">Уменьшить <b>Kd</b> в 1.5–2 раза</td>
     </tr>
   </table>
+  <h2>Калькулятор стартовых настроек ПИД и мощности</h2>
+  <div class="card" style="border: 1px solid var(--acc);">
+    <p style="margin-top:0;">Укажите параметры вашего оборудования — калькулятор рассчитает безопасные стартовые значения <b>Kp</b>, <b>Ki</b>, <b>Kd</b> и оптимальное ограничение мощности ТЭНа для вкладки «⚙️ Настройки»:</p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 14px 0;">
+      <div>
+        <label style="display:block; font-size:12px; color:var(--mut); margin-bottom:4px;">Тип прибора и среды</label>
+        <select id="pidEnv" onchange="calcPid()" style="width:100%; padding:10px; border-radius:8px; background:#11141a; color:#fff; border:1px solid #2d333f;">
+          <option value="steam">🥫 Автоклав на ПАРУ (2–4 л воды на дне)</option>
+          <option value="water">💧 Автоклав на ВОДЕ (полный бак)</option>
+          <option value="air_hot">🔥 Духовка / Горячее копчение (воздух)</option>
+          <option value="air_warm">🍏 Сушилка / Холодное копчение (до 65°C)</option>
+        </select>
+      </div>
+
+      <div>
+        <label style="display:block; font-size:12px; color:var(--mut); margin-bottom:4px;">Объём бака / камеры (литров)</label>
+        <input type="number" id="pidVol" value="25" min="5" max="500" oninput="calcPid()" style="width:100%; padding:10px; border-radius:8px; background:#11141a; color:#fff; border:1px solid #2d333f;">
+      </div>
+
+      <div>
+        <label style="display:block; font-size:12px; color:var(--mut); margin-bottom:4px;">Мощность ТЭНа (кВт)</label>
+        <input type="number" id="pidKw" value="3.0" step="0.1" min="0.5" max="15.0" oninput="calcPid()" style="width:100%; padding:10px; border-radius:8px; background:#11141a; color:#fff; border:1px solid #2d333f;">
+      </div>
+
+      <div>
+        <label style="display:block; font-size:12px; color:var(--mut); margin-bottom:4px;">Датчик температуры</label>
+        <select id="pidSens" onchange="calcPid()" style="width:100%; padding:10px; border-radius:8px; background:#11141a; color:#fff; border:1px solid #2d333f;">
+          <option value="max">MAX6675 (Термопара, шаг 0.25°)</option>
+          <option value="ds">DS18B20 / NTC 100K (Плавный шаг)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background:#11141a; padding:14px; border-radius:10px; text-align:center; border:1px solid #2d333f;">
+      <div>
+        <div style="font-size:11px; color:var(--mut);">Kp</div>
+        <div id="resKp" style="font-size:22px; font-weight:800; color:var(--acc);">4.5</div>
+      </div>
+      <div>
+        <div style="font-size:11px; color:var(--mut);">Ki</div>
+        <div id="resKi" style="font-size:22px; font-weight:800; color:var(--acc);">0.01</div>
+      </div>
+      <div>
+        <div style="font-size:11px; color:var(--mut);">Kd</div>
+        <div id="resKd" style="font-size:22px; font-weight:800; color:var(--acc);">10.0</div>
+      </div>
+      <div>
+        <div style="font-size:11px; color:var(--mut);">Макс. ТЭН</div>
+        <div id="resPwr" style="font-size:22px; font-weight:800; color:var(--grn);">35%</div>
+      </div>
+    </div>
+    <div id="pidHint" style="font-size:12px; color:var(--mut); margin-top:10px;">
+      💡 Рекомендация: для парового режима при ТЭНе 3.0 кВт мощность ограничена до ~1.0 кВт, чтобы избежать перелёта температуры по инерции.
+    </div>
+  </div>
+
+  <script>
+  function calcPid() {
+    let env  = document.getElementById("pidEnv").value;
+    let vol  = Math.max(5, parseFloat(document.getElementById("pidVol").value) || 25);
+    let kw   = Math.max(0.5, parseFloat(document.getElementById("pidKw").value) || 2.0);
+    let sens = document.getElementById("pidSens").value;
+
+    // Удельная мощность (Вт на 1 литр объёма)
+    let wPerLiter = (kw * 1000) / vol;
+    let kp = 10, ki = 0.03, kd = 15, maxP = 50, hint = "";
+
+    if (env === "steam") {
+      // На пару греются только 2-4 литра воды на дне, поэтому ориентируемся на мощность ТЭНа
+      let targetW = 1050; // Оптимальная мощность для удержания пара без скачков (~1 кВт)
+      maxP = Math.round(Math.min(100, Math.max(20, (targetW / (kw * 1000)) * 100)));
+      kp = +(4.0 + (vol / 25) * 1.5).toFixed(1);
+      ki = 0.01;
+      kd = (sens === "max") ? 10.0 : 16.0;
+      hint = "Для парового режима оптимальная рабочая мощность ~1.0–1.1 кВт (" + maxP + "% от вашего ТЭНа) — это исключает перегрев при кипении.";
+    } else if (env === "water") {
+      // Полный бак воды требует больше энергии, но инерция ниже
+      let targetW = vol * 75; // ~75 Вт на литр для уверенного разгона
+      maxP = Math.round(Math.min(100, Math.max(35, (targetW / (kw * 1000)) * 100)));
+      kp = +(8.0 + (vol / wPerLiter) * 12.0).toFixed(1);
+      kp = Math.min(25, Math.max(6, kp));
+      ki = 0.04;
+      kd = (sens === "max") ? 12.0 : 20.0;
+      hint = "Для водяного автоклава объёмом " + vol + " л задан лимит " + maxP + "% для плавного прогрева банок без термошока.";
+    } else if (env === "air_hot") {
+      // Воздушная камера (Духовка / Горячее копчение)
+      maxP = (wPerLiter > 60) ? 75 : 100;
+      kp = +(18.0 + (vol / 40) * 8.0).toFixed(1);
+      ki = 0.05;
+      kd = (sens === "max") ? 35.0 : 55.0;
+      hint = "Воздушная камера быстро остывает и быстро греется — повышенный Kp и Kd компенсируют теплопотери через стенки.";
+    } else {
+      // Сушилка / Холодное копчение (низкие температуры)
+      maxP = (wPerLiter > 30) ? 45 : 70;
+      kp = 14.0;
+      ki = 0.02;
+      kd = (sens === "max") ? 20.0 : 30.0;
+      hint = "Мягкий профиль для низких температур (25–65°C) исключает пересушивание и выбег температуры вверх.";
+    }
+
+    document.getElementById("resKp").innerText  = kp;
+    document.getElementById("resKi").innerText  = ki;
+    document.getElementById("resKd").innerText  = kd;
+    document.getElementById("resPwr").innerText = maxP + "%";
+    document.getElementById("pidHint").innerText = "💡 " + hint;
+  }
+  calcPid();
+  </script>
 
     </ul>
   </div>
