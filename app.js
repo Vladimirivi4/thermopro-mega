@@ -196,6 +196,19 @@ function fillConfigFields() {
   document.getElementById("sCamType").value   = sysData.cam;
   document.getElementById("sProbeType").value = sysData.prb;
   document.getElementById("sNtcR").value      = sysData.r;
+  if (sysData.c1 && document.getElementById("c1_rl")) {
+  document.getElementById("c1_rl").value = sysData.c1[0];
+  document.getElementById("c1_fl").value = sysData.c1[1];
+  document.getElementById("c1_rh").value = sysData.c1[2];
+  document.getElementById("c1_fh").value = sysData.c1[3];
+}
+if (sysData.c2 && document.getElementById("c2_rl")) {
+  document.getElementById("c2_rl").value = sysData.c2[0];
+  document.getElementById("c2_fl").value = sysData.c2[1];
+  document.getElementById("c2_rh").value = sysData.c2[2];
+  document.getElementById("c2_fh").value = sysData.c2[3];
+}
+
   if (curDev <= 3) {
     let p = sysData.pids[curDev];
     document.getElementById("cfgKp").value   = p.kp;
@@ -235,6 +248,8 @@ function loadSlot() {
     document.getElementById("aJar").value  = p.f2;
     document.getElementById("inT1").value  = p.t;
     document.getElementById("inM1").value  = p.m;
+	if (document.getElementById("aBoostT")) document.getElementById("aBoostT").value = p.bst || 0;
+
   } else if (curDev == 1) {
     document.getElementById("inT1").value    = p.t;
     document.getElementById("inM1").value    = p.m;
@@ -313,13 +328,38 @@ function scanDS() {
 }
 
 function saveSensors() {
-let q = "cam=" + document.getElementById("sCamType").value +
-"&prb=" + document.getElementById("sProbeType").value +
-"&r=" + document.getElementById("sNtcR").value +
-"&crom=" + document.getElementById("sCamRom").value +
-"&prom=" + document.getElementById("sProbeRom").value;
-fetch("/savesens?" + q).then(() => { loadAllData(); alert("Датчики и их адреса сохранены!"); });
+  let q = "cam=" + document.getElementById("sCamType").value +
+          "&prb=" + document.getElementById("sProbeType").value +
+          "&r=" + document.getElementById("sNtcR").value +
+          "&crom=" + document.getElementById("sCamRom").value +
+          "&prom=" + document.getElementById("sProbeRom").value +
+          "&c1_rl=" + document.getElementById("c1_rl").value +
+          "&c1_fl=" + document.getElementById("c1_fl").value +
+          "&c1_rh=" + document.getElementById("c1_rh").value +
+          "&c1_fh=" + document.getElementById("c1_fh").value +
+          "&c2_rl=" + document.getElementById("c2_rl").value +
+          "&c2_fl=" + document.getElementById("c2_fl").value +
+          "&c2_rh=" + document.getElementById("c2_rh").value +
+          "&c2_fh=" + document.getElementById("c2_fh").value;
+  fetch("/savesens?" + q).then(() => { loadAllData(); alert("Датчики, адреса и калибровка сохранены!"); });
 }
+
+
+
+let liveCamVal = 25.0, livePrbVal = 25.0;
+
+function grabCal(ch, pt) {
+  let val = (ch === 1) ? liveCamVal : livePrbVal;
+  if (val <= -50) { alert("Датчик не подключен!"); return; }
+  let id = "c" + ch + (pt === 1 ? "_rl" : "_rh");
+  document.getElementById(id).value = val.toFixed(1);
+}
+
+function resetCalib() {
+  ["c1_rl","c1_fl","c2_rl","c2_fl"].forEach(id => document.getElementById(id).value = "0.0");
+  ["c1_rh","c1_fh","c2_rh","c2_fh"].forEach(id => document.getElementById(id).value = "100.0");
+}
+
 function saveSlot() {
 let idx = parseInt(document.getElementById("slotSel").value || 0);
 let nm  = encodeURIComponent(document.getElementById("slotName").value || ("Рецепт " + (idx + 1)));
@@ -327,7 +367,9 @@ let prb = document.getElementById("inPrbStop").value;
 let q = "dev=" + curDev + "&slot=" + idx + "&name=" + nm + "&prb=" + prb;
 if (curDev == 0) {
 q += "&f1=" + document.getElementById("aMode").value + "&f2=" + document.getElementById("aJar").value +
-"&t1=" + document.getElementById("inT1").value + "&m1=" + document.getElementById("inM1").value;
+"&t1=" + document.getElementById("inT1").value + "&m1=" + document.getElementById("inM1").value
++ "&bst=" + document.getElementById("aBoostT").value;
+
 } else if (curDev == 1) {
 q += "&t1=" + document.getElementById("inT1").value + "&m1=" + document.getElementById("inM1").value +
 "&f1=" + document.getElementById("oHoldEn").value + "&f2=" + document.getElementById("oHoldT").value;
@@ -389,7 +431,8 @@ let prb = document.getElementById("inPrbStop").value;
 let q = "dev=" + curDev + "&prb=" + prb;
 if (curDev == 0) {
 q += "&f1=" + document.getElementById("aMode").value + "&f2=" + document.getElementById("aJar").value +
-"&t1=" + document.getElementById("inT1").value + "&m1=" + document.getElementById("inM1").value;
+"&t1=" + document.getElementById("inT1").value + "&m1=" + document.getElementById("inM1").value
++ "&bst=" + document.getElementById("aBoostT").value;
 } else if (curDev == 1) {
 q += "&t1=" + document.getElementById("inT1").value + "&m1=" + document.getElementById("inM1").value +
 "&f1=" + document.getElementById("oHoldEn").value + "&f2=" + document.getElementById("oHoldT").value;
@@ -487,6 +530,13 @@ setInterval(() => {
 fetch("/status").then(r => r.json()).then(d => {
 firstSyncDone = true;
 let activeNow = (d.s > 0 && d.s < 9);
+    liveCamVal = d.t;
+    livePrbVal = d.pt;
+    let lc = document.getElementById("calLiveCam");
+    let lp = document.getElementById("calLivePrb");
+    if (lc) lc.innerText = (d.t > -50) ? (d.t.toFixed(1) + "°") : "--.-°";
+    if (lp) lp.innerText = (d.pt > -50) ? (d.pt.toFixed(1) + "°") : "--.-°";
+
 isRunning = activeNow;
 if (activeNow) {
 let workHidden = (document.getElementById("viewWork").style.display == "none");
