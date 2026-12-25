@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Фото сборки и живых тестов — ThermoPRO MEGA 6-в-1</title>
+<title>Фотогалерея и хронология тестов — ThermoPRO MEGA 6-в-1</title>
 <style>
   :root { --bg:#0d1015; --card:#171b22; --acc:#3b82f6; --grn:#10b981; --yel:#f59e0b; --txt:#f3f4f6; --mut:#9ca3af; --brd:#262c36; }
   * { box-sizing: border-box; }
@@ -14,20 +14,31 @@
   h1 { margin: 0 0 6px; font-size: 26px; }
   .sub { color: var(--mut); font-size: 14px; margin-bottom: 24px; }
 
-  /* Сетка фотографий (3 в ряд на ПК, 1 на телефоне) */
-  .gal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-  .photo-card { background: var(--card); border: 1px solid var(--brd); border-radius: 12px; overflow: hidden; transition: transform 0.2s, border-color 0.2s; }
-  .photo-card:hover { transform: translateY(-3px); border-color: var(--acc); }
-  .photo-card img { width: 100%; height: 220px; object-fit: cover; display: block; cursor: zoom-in; background: #11141a; }
-  .photo-info { padding: 14px; }
-  .photo-tag { display: inline-block; font-size: 11px; font-weight: bold; color: var(--grn); background: rgba(16,185,129,0.12); padding: 2px 8px; border-radius: 12px; margin-bottom: 6px; }
-  .photo-title { font-size: 16px; font-weight: bold; color: #fff; margin: 0 0 6px; }
-  .photo-desc { font-size: 13px; color: var(--mut); margin: 0; }
+  /* БЛОК ОДНОГО РАЗДЕЛА / АЛЬБОМА ТЕСТА */
+  .album { background: var(--card); border: 1px solid var(--brd); border-radius: 14px; padding: 18px; margin-bottom: 22px; }
+  .album-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .album-tag { display: inline-block; font-size: 11px; font-weight: bold; color: var(--grn); background: rgba(16,185,129,0.12); padding: 3px 10px; border-radius: 12px; }
+  .album-cnt { font-size: 12px; color: var(--acc); font-weight: bold; }
+  .album-title { font-size: 19px; font-weight: bold; color: #fff; margin: 6px 0; }
+  .album-desc { font-size: 13px; color: var(--mut); margin: 0 0 14px; }
 
-  /* Всплывающее окно для просмотра фото на весь экран */
-  .modal { display: none; position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; flex-direction: column; padding: 20px; cursor: zoom-out; }
-  .modal img { max-width: 95%; max-height: 82vh; border-radius: 10px; border: 1px solid var(--brd); }
-  .modal-cap { color: #fff; margin-top: 12px; font-size: 15px; text-align: center; }
+  /* КОМПАКТНАЯ ЛЕНТА ИЗ 10+ ФОТО ВНУТРИ ОДНОГО РАЗДЕЛА */
+  .thumb-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; }
+  .thumb-item { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--brd); background: #11141a; cursor: zoom-in; aspect-ratio: 9/14; }
+  .thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s; }
+  .thumb-item:hover img { transform: scale(1.06); }
+  .thumb-num { position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 6px; font-weight: bold; }
+
+  /* СЛАЙД-ШОУ НА ВЕСЬ ЭКРАН С КНОПКАМИ ВПЕРЁД / НАЗАД */
+  .modal { display: none; position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); align-items: center; justify-content: center; flex-direction: column; padding: 15px; }
+  .modal-body { position: relative; display: flex; align-items: center; justify-content: center; max-width: 95%; max-height: 80vh; }
+  .modal img { max-width: 100%; max-height: 80vh; border-radius: 10px; border: 1px solid var(--brd); }
+  .nav-arrow { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(38,44,54,0.85); color: #fff; border: 1px solid #4b5563; font-size: 24px; padding: 14px 18px; border-radius: 12px; cursor: pointer; user-select: none; }
+  .nav-arrow:hover { background: var(--acc); }
+  .prev-btn { left: 15px; }
+  .next-btn { right: 15px; }
+  .close-btn { position: fixed; top: 15px; right: 20px; background: #ef4444; color: #fff; border: none; font-size: 16px; font-weight: bold; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  .modal-cap { color: #fff; margin-top: 12px; font-size: 14px; text-align: center; }
 </style>
 </head>
 <body>
@@ -37,66 +48,102 @@
     <a href="demo.html" class="btn" style="background:#8b5cf6;">🎮 Онлайн-симулятор</a>
   </div>
 
-  <h1>📸 Фотогалерея сборки и боевых тестов</h1>
-  <div class="sub">Реальные фотографии комплектующих, 3D-корпуса, монтажа и графиков работы контроллера ThermoPRO MEGA 6-в-1. Нажмите на фото, чтобы увеличить.</div>
+  <h1>📸 Хронология боевых тестов и сборки</h1>
+  <div class="sub">Каждый раздел содержит полную серию скриншотов процесса по минутам. Нажмите на любой кадр, чтобы открыть слайд-шоу и листать стрелками.</div>
 
-  <div class="gal-grid">
-
-    <!-- КАРТОЧКА 1 (просто меняйте имя файла после foto_test/ и подписи) -->
-    <div class="photo-card">
-      <img src="foto_test/korpus.jpg" alt="3D-корпус контроллера" onclick="openZoom(this)">
-      <div class="photo-info">
-        <span class="photo-tag">КОРПУС И СБОРКА</span>
-        <div class="photo-title">Контроллер в 3D-корпусе (PETG)</div>
-        <p class="photo-desc">Компактный корпус с выводом кнопки управления, светодиода индикации TXD и клеммников для датчиков.</p>
-      </div>
+  <!-- ===================================================================== -->
+  <!-- РАЗДЕЛ 1: ОДИН ЗАГОЛОВОК И 10 СКРИНШОТОВ ОДНОГО ПРОЦЕССА ВНУТРИ        -->
+  <!-- ===================================================================== -->
+  <div class="album">
+    <div class="album-head">
+      <span class="album-tag">БОЕВОЙ ТЕСТ №1 • АВТОКЛАВ (ПАР)</span>
+      <span class="album-cnt">10 кадров в серии</span>
     </div>
+    <div class="album-title">Паровой автоклав: разгон, продувка и удержание 105.0 °C (ТЭН 3 кВт)</div>
+    <p class="album-desc">Полный цикл работы на паровом баке: выход на 100 °C, продувка паром, звуковой сигнал закрытия крана и удержание уставки ровно в нитку (Kp=4.5, мощность 35%).</p>
 
-    <!-- КАРТОЧКА 2 -->
-    <div class="photo-card">
-      <img src="foto_test/plata.jpg" alt="Плата ESP-12F Relay X2" onclick="openZoom(this)">
-      <div class="photo-info">
-        <span class="photo-tag">СХЕМОТЕХНИКА</span>
-        <div class="photo-title">Плата ESP-12F Relay X2 и питание</div>
-        <p class="photo-desc">Внутренний монтаж: изолированный блок питания Hi-Link 5V, модуль термопары MAX6675 и разводка силовых линий.</p>
-      </div>
+    <div class="thumb-strip">
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/par_01.jpg" alt="Кадр 1: Старт разгона парового автоклава"><span class="thumb-num">1/10</span></div>
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/par_02.jpg" alt="Кадр 2: Выход на 100°C и начало продувки"><span class="thumb-num">2/10</span></div>
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/par_03.jpg" alt="Кадр 3: Продувка паром"><span class="thumb-num">3/10</span></div>
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/par_04.jpg" alt="Кадр 4: Сигнал закрытия крана"><span class="thumb-num">4/10</span></div>
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/par_05.jpg" alt="Кадр 5: Набор температуры после закрытия"><span class="thumb-num">5/10</span></div>
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/par_06.jpg" alt="Кадр 6: Подход к уставке 105°C"><span class="thumb-num">6/10</span></div>
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/par_07.jpg" alt="Кадр 7: Ровная полка 105.0°C"><span class="thumb-num">7/10</span></div>
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/par_08.jpg" alt="Кадр 8: Середина стерилизации"><span class="thumb-num">8/10</span></div>
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/par_09.jpg" alt="Кадр 9: Завершение таймера и переход в остывание"><span class="thumb-num">9/10</span></div>
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/par_10.jpg" alt="Кадр 10: Готово!"><span class="thumb-num">10/10</span></div>
     </div>
-
-    <!-- КАРТОЧКА 3 -->
-    <div class="photo-card">
-      <img src="foto_test/test_par.jpg" alt="Тест автоклава на пару" onclick="openZoom(this)">
-      <div class="photo-info">
-        <span class="photo-tag">БОЕВОЙ ТЕСТ • ПАР</span>
-        <div class="photo-title">Автоклав на пару: удержание 105.0 °C</div>
-        <p class="photo-desc">ТЭН 3 кВт (ограничение 35%, Kp=4.5). Зелёная кривая температуры держится ровно в уставку без перелёта.</p>
-      </div>
-    </div>
-
-    <!-- КАРТОЧКА 4 -->
-    <div class="photo-card">
-      <img src="foto_test/test_voda.jpg" alt="Тест водяного автоклава" onclick="openZoom(this)">
-      <div class="photo-info">
-        <span class="photo-tag">БОЕВОЙ ТЕСТ • ВОДА</span>
-        <div class="photo-title">Водяной автоклав: полный бак 110–120 °C</div>
-        <p class="photo-desc">Индивидуальный пресет для воды (мощность 80%, Kp=10.0). Плавный выход на режим и контроль остывания.</p>
-      </div>
-    </div>
-
   </div>
+
+  <!-- ===================================================================== -->
+  <!-- РАЗДЕЛ 2: ВОДЯНОЙ АВТОКЛАВ (ЕЩЁ ОДНА СЕРИЯ СКРИНШОТОВ)                -->
+  <!-- ===================================================================== -->
+  <div class="album">
+    <div class="album-head">
+      <span class="album-tag" style="color:var(--acc); background:rgba(59,130,246,0.12);">БОЕВОЙ ТЕСТ №2 • АВТОКЛАВ (ВОДА)</span>
+      <span class="album-cnt">6 кадров в серии</span>
+    </div>
+    <div class="album-title">Водяной автоклав: полный бак 110–120 °C по индивидуальному пресету</div>
+    <p class="album-desc">Тест на большом объёме воды (мощность 80%, Kp=10.0) без продувки паром с автоматическим контролем остывания до 85 °C.</p>
+
+    <div class="thumb-strip">
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/voda_01.jpg" alt="Вода 1: Старт нагрева полного бака"><span class="thumb-num">1/6</span></div>
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/voda_02.jpg" alt="Вода 2: Разгон на 80% мощности"><span class="thumb-num">2/6</span></div>
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/voda_03.jpg" alt="Вода 3: Выход на температуру стерилизации"><span class="thumb-num">3/6</span></div>
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/voda_04.jpg" alt="Вода 4: Стерилизация и сброс мощности ПИД"><span class="thumb-num">4/6</span></div>
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/voda_05.jpg" alt="Вода 5: Остывание бака"><span class="thumb-num">5/6</span></div>
+      <div class="thumb-item" onclick="openAlbum(this)"><img src="foto_test/voda_06.jpg" alt="Вода 6: Завершение цикла"><span class="thumb-num">6/6</span></div>
+    </div>
+  </div>
+
 </div>
 
-<!-- Окно увеличения фото -->
-<div id="zoomModal" class="modal" onclick="this.style.display='none'">
-  <img id="zoomImg" src="">
+<!-- ВСПЛЫВАЮЩЕЕ СЛАЙД-ШОУ СО СТРЕЛКАМИ -->
+<div id="zoomModal" class="modal" onclick="if(event.target===this) closeModal()">
+  <button class="close-btn" onclick="closeModal()">✕ Закрыть</button>
+  <button class="nav-arrow prev-btn" onclick="stepSlide(-1)">❮</button>
+  <div class="modal-body">
+    <img id="zoomImg" src="">
+  </div>
+  <button class="nav-arrow next-btn" onclick="stepSlide(1)">❯</button>
   <div id="zoomCap" class="modal-cap"></div>
 </div>
 
 <script>
-function openZoom(img) {
-  document.getElementById("zoomImg").src = img.src;
-  document.getElementById("zoomCap").innerText = img.alt;
+let curList = [];
+let curIdx = 0;
+
+function openAlbum(el) {
+  let strip = el.closest(".thumb-strip");
+  curList = Array.from(strip.querySelectorAll("img"));
+  curIdx = curList.indexOf(el.querySelector("img"));
+  showSlide();
   document.getElementById("zoomModal").style.display = "flex";
 }
+
+function showSlide() {
+  let img = curList[curIdx];
+  document.getElementById("zoomImg").src = img.src;
+  document.getElementById("zoomCap").innerText = "(" + (curIdx + 1) + " из " + curList.length + ") " + img.alt;
+}
+
+function stepSlide(dir) {
+  curIdx = (curIdx + dir + curList.length) % curList.length;
+  showSlide();
+}
+
+function closeModal() {
+  document.getElementById("zoomModal").style.display = "none";
+}
+
+// Листание стрелками клавиатуры и выход по Esc
+document.addEventListener("keydown", function(e) {
+  if (document.getElementById("zoomModal").style.display !== "flex") return;
+  if (e.key === "ArrowRight") stepSlide(1);
+  if (e.key === "ArrowLeft") stepSlide(-1);
+  if (e.key === "Escape") closeModal();
+});
 </script>
 </body>
 </html>
