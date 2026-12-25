@@ -58,6 +58,8 @@
         <button class="act" style="background:#8b5cf6; font-size:13px;" onclick="openWifi()">📶 НАСТРОЙКА WI-FI</button>
         <button class="act" style="background:#10b981; font-size:13px;" onclick="testBeep()">🔊 ТЕСТ ЗВУКА</button>
         <button class="act" style="background:#4b5563; font-size:13px;" onclick="location.href='/update'">ОБНОВИТЬ (.BIN)</button>
+		<button class="act" style="background:#262c36; margin-top:8px;" onclick="window.open('/manual.html', '_blank')">📄 Инструкция и схемы подключения</button>
+
       </div>
       <button class="act" style="background:#991b1b; font-size:13px;" onclick="rebootDev()">ПЕРЕЗАГРУЗКА КОНТРОЛЛЕРА</button>
 
@@ -96,6 +98,58 @@
         <option value="100000">100 000 Ом (плата WeMos D1)</option>
         <option value="330000">330 000 Ом (голый модуль ESP-12F)</option>
       </select>
+	      <div style="background:#11141a; border:1px solid #262c36; border-radius:10px; padding:12px; margin-top:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <b style="font-size:13px; color:#3b82f6;">📐 Двухточечная калибровка (Лёд / Кипяток)</b>
+        <button type="button" onclick="resetCalib()" style="background:#374151; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:11px; cursor:pointer;">🔄 Сброс (0/100)</button>
+      </div>
+      <div style="font-size:12px; color:#10b981; margin-bottom:10px;">
+        Сейчас в реальном времени — Камера: <b id="calLiveCam">--.-°</b> | Щуп: <b id="calLivePrb">--.-°</b>
+      </div>
+
+      <!-- Канал 1: Камера -->
+      <div style="font-size:12px; font-weight:bold; color:#fff; margin-bottom:4px;">Канал 1 (Камера / Бак):</div>
+      <div class="grid2" style="margin-bottom:6px;">
+        <div>
+          <label>Точка 1 (Датчик) <a href="javascript:void(0)" onclick="grabCal(1,1)" style="color:#3b82f6; float:right;">📥 Взять</a></label>
+          <input type="number" step="0.1" id="c1_rl" value="0.0">
+        </div>
+        <div>
+          <label>Точка 1 (Эталон °C)</label>
+          <input type="number" step="0.1" id="c1_fl" value="0.0">
+        </div>
+        <div>
+          <label>Точка 2 (Датчик) <a href="javascript:void(0)" onclick="grabCal(1,2)" style="color:#3b82f6; float:right;">📥 Взять</a></label>
+          <input type="number" step="0.1" id="c1_rh" value="100.0">
+        </div>
+        <div>
+          <label>Точка 2 (Эталон °C)</label>
+          <input type="number" step="0.1" id="c1_fh" value="100.0">
+        </div>
+      </div>
+
+      <!-- Канал 2: Щуп -->
+      <div style="font-size:12px; font-weight:bold; color:#fff; margin:10px 0 4px;">Канал 2 (Щуп в продукт):</div>
+      <div class="grid2">
+        <div>
+          <label>Точка 1 (Датчик) <a href="javascript:void(0)" onclick="grabCal(2,1)" style="color:#3b82f6; float:right;">📥 Взять</a></label>
+          <input type="number" step="0.1" id="c2_rl" value="0.0">
+        </div>
+        <div>
+          <label>Точка 1 (Эталон °C)</label>
+          <input type="number" step="0.1" id="c2_fl" value="0.0">
+        </div>
+        <div>
+          <label>Точка 2 (Датчик) <a href="javascript:void(0)" onclick="grabCal(2,2)" style="color:#3b82f6; float:right;">📥 Взять</a></label>
+          <input type="number" step="0.1" id="c2_rh" value="100.0">
+        </div>
+        <div>
+          <label>Точка 2 (Эталон °C)</label>
+          <input type="number" step="0.1" id="c2_fh" value="100.0">
+        </div>
+      </div>
+    </div>
+
       <button class="act btn-save" onclick="saveSensors()">💾 СОХРАНИТЬ ДАТЧИКИ</button>
     </div>
   </div>
@@ -163,7 +217,10 @@
         <div class="grid2">
           <div><label>Среда</label><select id="aMode" onchange="checkWarn()"><option value="0">ПАР (с продувкой)</option><option value="1">ВОДА (полный бак)</option></select></div>
           <div><label>Тара</label><select id="aJar" onchange="checkWarn()"><option value="0">Банка 0.5 Л</option><option value="1">Банка 0.7 Л</option><option value="2">Банка 1.0 Л</option><option value="3">Реторт-пакет</option></select></div>
-        </div>
+		  <label style="margin-top:8px;">Разгонный ТЭН IO2: отключить при (°C, 0 = выкл)</label>
+        <input type="number" step="1" id="aBoostT" value="0" min="0" max="120">
+
+	   </div>
         <div id="retortWarn" class="warn">⚠️ Реторт-пакеты: используйте ВОДУ с преддавлением 1.0 атм! Остывание до 45°C.</div>
       </div>
 
