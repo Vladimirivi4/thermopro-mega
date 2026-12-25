@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ThermoPRO MEGA 6-в-1</title>
+<style>
+  :root { --bg:#111317; --card:#1c2026; --acc:#3b82f6; --grn:#10b981; --red:#ef4444; --yel:#f59e0b; --txt:#f3f4f6; }
+  body { font-family: -apple-system, sans-serif; background:var(--bg); color:var(--txt); margin:0; padding:12px; }
+  .wrap { max-width:480px; margin:0 auto; }
+  .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:12px; box-shadow:0 4px 14px rgba(0,0,0,0.35); }
+  h2 { margin:0 0 12px 0; font-size:18px; display:flex; justify-content:space-between; align-items:center; }
+  .badge { padding:4px 10px; border-radius:20px; font-size:11px; font-weight:bold; background:#374151; }
+  .hub-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .hub-btn { background:#16191f; border:1px solid #2d333f; border-radius:14px; padding:16px 10px; text-align:center; cursor:pointer; }
+  .hub-ico { font-size:30px; display:block; margin-bottom:6px; }
+  .hub-title { font-weight:bold; font-size:15px; color:#fff; }
+  .hub-sub { font-size:11px; color:#9ca3af; margin-top:3px; }
+  .nav-bar { display:flex; gap:8px; margin-bottom:12px; }
+  .nav-btn { flex:1; padding:10px; border-radius:10px; border:1px solid #374151; background:#16191f; color:#fff; font-weight:bold; cursor:pointer; font-size:13px; }
+  .nav-btn.act-tab { background:var(--acc); border-color:var(--acc); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
+  .metric { background:#15181e; padding:10px; border-radius:10px; text-align:center; }
+  .metric .val { font-size:24px; font-weight:800; color:var(--acc); }
+  .metric .lbl { font-size:11px; color:#9ca3af; margin-top:3px; }
+  .io-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px; }
+  .io-pill { background:#15181e; border:1px solid #2d333f; border-radius:8px; padding:6px 2px; text-align:center; font-size:10px; color:#6b7280; font-weight:bold; }
+  .io-pill.on { border-color:var(--grn); color:#fff; background:rgba(16,185,129,0.2); }
+  canvas { width:100%; height:115px; background:#15181e; border-radius:10px; display:block; margin-top:10px; }
+  label { display:block; font-size:11px; color:#9ca3af; margin:7px 0 3px; }
+  select, input { width:100%; box-sizing:border-box; padding:9px; border-radius:8px; border:1px solid #374151; background:#15181e; color:#fff; font-size:14px; }
+  button.act { width:100%; padding:13px; border:none; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer; margin-top:10px; color:#fff; }
+  .btn-start { background:var(--grn); }
+  .btn-stop { background:var(--red); }
+  .btn-save { background:#2563eb; font-size:13px; padding:10px; }
+  .btn-valve { background:var(--yel); color:#000 !important; }
+  .step-box { background:#15181e; padding:10px; border-radius:10px; margin-top:8px; border-left:3px solid var(--acc); }
+  .warn { background:rgba(245,158,11,0.15); border:1px solid var(--yel); color:var(--yel); padding:8px; border-radius:8px; font-size:11px; margin-top:8px; display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="viewHub">
+    <div class="card">
+    <h2><span id="hubTitle">THERMO PRO</span> <span class="badge">MEGA 6-В-1</span></h2>
+      <div class="hub-grid">
+        <div class="hub-btn" onclick="openDev(0)"><span class="hub-ico">🥫</span><div class="hub-title">Автоклав</div><span id="licBadge0" class="badge">ДЕМО</span><div class="hub-sub">Пар / Вода / Реторт</div></div> 
+        <div class="hub-btn" onclick="openDev(1)"><span class="hub-ico">🔥</span><div class="hub-title">Духовой шкаф</div><span id="licBadge1" class="badge">ДЕМО</span><div class="hub-sub">ПИД + Щуп + Hold</div></div>
+        <div class="hub-btn" onclick="openDev(2)"><span class="hub-ico">🍏</span><div class="hub-title">Сушильный шкаф</div><span id="licBadge2" class="badge">ДЕМО</span><div class="hub-sub">Дегидратор + Вент.</div></div>
+        <div class="hub-btn" onclick="openDev(3)"><span class="hub-ico">🥓</span><div class="hub-title">Коптильня</div><span id="licBadge3" class="badge">ДЕМО</span><div class="hub-sub">4 этапа + Пар + Дым</div></div>
+        <div class="hub-btn" onclick="openDev(4)"><span class="hub-ico">🚿</span><div class="hub-title">Режим Бойлера</div><span id="licBadge4" class="badge">ДЕМО</span><div class="hub-sub">Нагрев воды (Гист.)</div></div>
+        <div class="hub-btn" onclick="openDev(5)"><span class="hub-ico">🌡️</span><div class="hub-title">Термостат</div><span id="licBadge5" class="badge">ДЕМО</span><div class="hub-sub">Нагрев / Охлаждение</div></div>
+      </div>
+    </div>
+          <div class="grid2">
+        <button class="act" style="background:#3b82f6; font-size:13px;" onclick="openSensors()">🔌 ДАТЧИКИ</button>
+        <button class="act" style="background:#8b5cf6; font-size:13px;" onclick="openWifi()">📶 НАСТРОЙКА WI-FI</button>
+        <button class="act" style="background:#10b981; font-size:13px;" onclick="testBeep()">🔊 ТЕСТ ЗВУКА</button>
+        <button class="act" style="background:#4b5563; font-size:13px;" onclick="location.href='/update'">ОБНОВИТЬ (.BIN)</button>
+      </div>
+      <button class="act" style="background:#991b1b; font-size:13px;" onclick="rebootDev()">ПЕРЕЗАГРУЗКА КОНТРОЛЛЕРА</button>
+
+  </div>
+  </div>
+     
+
+  <div id="viewSensors" style="display:none">
+   
+    <div class="nav-bar"><button class="nav-btn" onclick="goHub()">⬅️ Назад в меню</button></div>
+    <div class="card">
+      <h2>Конфигурация датчиков</h2>
+      <button class="act" style="background:#f59e0b; color:#000; font-size:13px; margin-bottom:10px;" onclick="scanDS()">🔍 СКАНИРОВАТЬ ШИНУ DS18B20 (ПОГРЕЙТЕ ДАТЧИК РУКОЙ)</button>
+      <div id="dsFoundInfo" style="font-size:12px; color:#10b981; margin-bottom:8px;">Нажмите «Сканировать», чтобы увидеть датчики и их температуру.</div>
+
+      <label>Канал 1: Основной датчик камеры / бака</label>
+      <select id="sCamType">
+        <option value="1">MAX6675 (Термопара K-типа, IO14/12/13)</option>
+        <option value="2">DS18B20 (Цифровой датчик по адресу)</option>
+        <option value="3">NTC 100K (Термистор на входе ADC)</option>
+      </select>
+      <label>Адрес DS18B20 для Камеры (если выбран DS18B20)</label>
+      <select id="sCamRom"><option value="">-- Не привязан --</option></select>
+
+      <label style="margin-top:12px;">Канал 2: Щуп в центр продукта</label>
+      <select id="sProbeType">
+        <option value="0">Отключен (работа по таймеру)</option>
+        <option value="2">DS18B20 (Цифровой щуп по адресу)</option>
+        <option value="3">NTC 100K (Аналоговый щуп на входе ADC)</option>
+      </select>
+      <label>Адрес DS18B20 для Щупа (если выбран DS18B20)</label>
+      <select id="sProbeRom"><option value="">-- Не привязан --</option></select>
+
+      <label style="margin-top:12px;">Верхний резистор делителя NTC (Ом)</label>
+      <select id="sNtcR">
+        <option value="100000">100 000 Ом (плата WeMos D1)</option>
+        <option value="330000">330 000 Ом (голый модуль ESP-12F)</option>
+      </select>
+      <button class="act btn-save" onclick="saveSensors()">💾 СОХРАНИТЬ ДАТЧИКИ</button>
+    </div>
+  </div>
+
+    <div id="viewWifi" style="display:none">
+    <div class="nav-bar"><button class="nav-btn" onclick="goHub()">⬅️ Назад в меню</button></div>
+    <div class="card">
+      <h2>Настройка Wi-Fi и OTA</h2>
+      <div class="metric" style="margin-bottom:10px;">
+        <div class="val" id="wfIp" style="font-size:18px;">Проверка...</div>
+        <div class="lbl" id="wfStat">Статус подключения к роутеру</div>
+      </div>
+      <button class="act" style="background:#2563eb; font-size:13px; margin-bottom:8px;" onclick="scanWifi()">🔍 НАЙТИ СЕТИ WI-FI ВОКРУГ</button>
+      <div id="scanBox" style="display:none">
+        <label>Найденные сети (выберите для подстановки)</label>
+        <select id="scanList" onchange="pickSsid()"></select>
+      </div>
+	  <label>Имя прибора в сети и Wi-Fi (латиница, без пробелов)</label>
+		<input type="text" id="wfDevName" maxlength="20" placeholder="ThermoPRO_1">
+
+      <label>Имя домашней сети Wi-Fi (SSID, 2.4 ГГц)</label>
+      <input type="text" id="wfSsid" maxlength="34">
+      <label>Пароль от Wi-Fi</label>
+      <input type="text" id="wfPass" maxlength="34">
+      <label>Пароль прошивки по воздуху (OTA)</label>
+      <input type="text" id="wfOta" maxlength="22">
+      <button class="act btn-start" onclick="saveWifi()">💾 СОХРАНИТЬ И ПЕРЕЗАГРУЗИТЬ</button>
+    </div>
+  </div>
+
+  <div id="viewWork" style="display:none">
+ 
+
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goHub()">⬅️ Приборы</button>
+      <button id="navControl" class="nav-btn act-tab" onclick="switchSubTab(0)">🎛️ Пульт</button>
+      <button id="navSettings" class="nav-btn" onclick="switchSubTab(1)">⚙️ Настройки</button>
+    </div>
+
+    <div class="card">
+      <h2><span id="devTitle">АВТОКЛАВ</span> <span id="stBadge" class="badge">ОЖИДАНИЕ</span></h2>
+      <div class="grid3">
+        <div class="metric"><div class="val" id="curT">--.-°</div><div class="lbl">Камера (Ц:<span id="setT">120</span>°)</div></div>
+        <div class="metric"><div class="val" id="prbT" style="color:#f59e0b">--.-°</div><div class="lbl">Щуп (Ц:<span id="setPrb">--</span>°)</div></div>
+        <div class="metric"><div class="val" id="tmr" style="color:#10b981">00:00</div><div class="lbl">Таймер</div></div>
+      </div>
+      <div class="io-bar">
+        <div id="ioMain" class="io-pill">ТЭН 0%</div>
+        <div id="ioSteam" class="io-pill">ПАР 0%</div>
+        <div id="ioSmoke" class="io-pill">ДЫМ</div>
+        <div id="ioFan" class="io-pill">ВЕНТ</div>
+      </div>
+      <canvas id="chart" width="420" height="115"></canvas>
+      <button id="btnValve" class="act btn-valve" style="display:none" onclick="cmd('valve')">⚠️ КРАН ЗАКРЫТ — ПРОДОЛЖИТЬ</button>
+      <button id="btnStop" class="act btn-stop" style="display:none" onclick="cmd('stop')">ОСТАНОВИТЬ ПРОЦЕСС</button>
+    </div>
+
+    <div id="subControl" class="card">
+      <div class="grid2">
+        <div><label>Пресет (Ячейка)</label><select id="slotSel" onchange="loadSlot()"></select></div>
+        <div><label>Название</label><input type="text" id="slotName" maxlength="18"></div>
+      </div>
+
+      <div id="uiAuto" style="display:none">
+        <div class="grid2">
+          <div><label>Среда</label><select id="aMode" onchange="checkWarn()"><option value="0">ПАР (с продувкой)</option><option value="1">ВОДА (полный бак)</option></select></div>
+          <div><label>Тара</label><select id="aJar" onchange="checkWarn()"><option value="0">Банка 0.5 Л</option><option value="1">Банка 0.7 Л</option><option value="2">Банка 1.0 Л</option><option value="3">Реторт-пакет</option></select></div>
+        </div>
+        <div id="retortWarn" class="warn">⚠️ Реторт-пакеты: используйте ВОДУ с преддавлением 1.0 атм! Остывание до 45°C.</div>
+      </div>
+
+      <div id="uiOven" style="display:none">
+        <div class="grid2">
+          <div><label>Подогрев после (HOLD)</label><select id="oHoldEn"><option value="0">Выключен</option><option value="1">Включен</option></select></div>
+          <div><label>Темп. подогрева (°C)</label><input type="number" id="oHoldT" value="65" min="30" max="100"></div>
+        </div>
+      </div>
+
+         <div id="uiThermo" style="display:none">
+        <label>Логика работы термостата</label>
+        <select id="tLogic" onchange="updateThermoUI()">
+          <option value="0">Нагрев (Релейный гистерезис)</option>
+          <option value="1">Охлаждение / Вытяжка (Гистерезис)</option>
+          <option value="2">ПИД-Нагрев (Инкубатор ±0.1°C)</option>
+        </select>
+      </div>
+			<div id="uiBoiler" style="display:none">
+			<label>Режим работы бойлера</label>
+			<select id="bLogic">
+			<option value="0">Обычный бойлер (сразу удержание температуры)</option>
+			<option value="1">Термопот (сначала вскипятить до 98°C → затем удержание)</option>
+			</select>
+			</div>
+
+
+      <div id="uiStdTime" class="grid2" style="display:none">
+        <div><label>Целевая темп. (°C)</label><input type="number" id="inT1" value="120" min="5" max="250"></div>
+        <div><label>Время (мин)</label><input type="number" id="inM1" value="40" min="1" max="1440"></div>
+      </div>
+
+      <div id="uiProbeStop" style="display:none">
+        <label>Автостоп по щупу внутри продукта (°C, 0 = по таймеру)</label>
+        <input type="number" id="inPrbStop" value="0" min="0" max="100">
+      </div>
+
+		<div id="uiOnlyTemp" style="display:none">
+        <label>Целевая температура (°C, шаг 0.1°)</label>
+        <input type="number" step="0.1" id="inTOnly" value="37.8">
+      </div>
+
+           <div id="uiSmoker" style="display:none">
+        <label>Режим коптильни</label>
+        <select id="smkType" onchange="toggleSmkMode()">
+          <option value="0">Классическая (4 этапа: Отепление → Обсушка → Копчение → Пар)</option>
+          <option value="1">Электростатика (Циклы: Дым ↔ Высокое напряжение IO2)</option>
+        </select>
+
+        <!-- Блок 1: Классика 4 этапа -->
+        <div id="smkClassicBox" style="margin-top:10px;">
+          <div class="stage-box">
+            <div class="stage-title">ЭТАП 1: ОТЕПЛЕНИЕ</div>
+            <div class="grid3">
+              <div><label>Темп °C</label><input type="number" id="sT1"></div>
+              <div><label>Мин</label><input type="number" id="sM1"></div>
+              <div><label>Вент</label><select id="sF1"><option value="0">Выкл</option><option value="1">Вкл</option></select></div>
+            </div>
+          </div>
+          <div class="stage-box">
+            <div class="stage-title">ЭТАП 2: ОБСУШКА</div>
+            <div class="grid3">
+              <div><label>Темп °C</label><input type="number" id="sT2"></div>
+              <div><label>Мин</label><input type="number" id="sM2"></div>
+              <div><label>Вент</label><select id="sF2"><option value="0">Выкл</option><option value="1">Вкл</option></select></div>
+            </div>
+          </div>
+          <div class="stage-box">
+            <div class="stage-title">ЭТАП 3: КОПЧЕНИЕ</div>
+            <div class="grid3">
+              <div><label>Темп °C</label><input type="number" id="sT3"></div>
+              <div><label>Мин</label><input type="number" id="sM3"></div>
+              <div><label>Дым</label><select id="sS3"><option value="0">Выкл</option><option value="1">Вкл</option></select></div>
+            </div>
+          </div>
+          <div class="stage-box">
+            <div class="stage-title">ЭТАП 4: ВАРКА ПАРОМ</div>
+            <div class="grid3">
+              <div><label>Темп °C</label><input type="number" id="sT4"></div>
+              <div><label>Мин</label><input type="number" id="sM4"></div>
+              <div><label>Пар %</label><input type="number" id="sP4" min="0" max="100"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Блок 2: Электростатическое копчение -->
+        <div id="smkElectroBox" style="display:none; margin-top:10px;">
+          <div class="stage-box" style="border-left-color:#f59e0b;">
+            <div class="stage-title" style="color:#f59e0b;">ЦИКЛЫ ЭЛЕКТРОСТАТИКИ (ВЫСОКОЕ НАПРЯЖЕНИЕ НА IO2)</div>
+            <div class="grid2">
+              <div><label>Подача дыма (сек)</label><input type="number" id="esSmoke" value="120" min="10"></div>
+              <div><label>Осаждение статикой (сек)</label><input type="number" id="esHv" value="180" min="10"></div>
+              <div><label>Количество циклов</label><input type="number" id="esCycles" value="5" min="1" max="50"></div>
+              <div><label>Проветривание в конце (сек)</label><input type="number" id="esVent" value="60" min="0"></div>
+            </div>
+            <label>Подогрев камеры ТЭНом (°C, 0 = холодное копчение)</label>
+            <input type="number" id="esTemp" value="0" min="0" max="90">
+          </div>
+        </div>
+      </div>
+
+      <button class="act btn-save" onclick="saveSlot()">💾 СОХРАНИТЬ ПРЕСЕТ В ПАМЯТЬ</button>
+      <button class="act btn-start" onclick="startProcess()">▶ ЗАПУСТИТЬ</button>
+    </div>
+
+    <div id="subSettings" class="card" style="display:none">
+      <h2>Настройки прибора</h2>
+      <div id="cfgPidBlock">
+        <div class="grid2">
+          <div><label>Kp (Пропорц.)</label><input type="number" step="0.5" id="cfgKp"></div>
+          <div><label>Ki (Интегр.)</label><input type="number" step="0.01" id="cfgKi"></div>
+          <div><label>Kd (Диффер.)</label><input type="number" step="0.5" id="cfgKd"></div>
+          <div><label>Макс. мощность ТЭН (%)</label><input type="number" step="5" id="cfgMaxP" min="10" max="100"></div>
+        </div>
+      </div>
+      <div id="cfgPurgeBlock" style="display:none">
+        <label>Время продувки паром (сек)</label>
+        <input type="number" step="30" id="cfgPurge">
+      </div>
+      <div id="cfgHystBlock" style="display:none">
+        <label>Гистерезис срабатывания (°C)</label>
+        <input type="number" step="0.5" id="cfgHyst" min="0.2" max="25">
+      </div>
+
+      <div id="cfgResumeBlock" style="display:none; margin-top:10px;">
+        <label>Автостарт после пропадания электричества 220В</label>
+        <select id="cfgResume">
+          <option value="0">Выключен (оставаться в ожидании)</option>
+          <option value="1">Включён (возобновить работу Инкубатора / Обогрева / Бойлера)</option>
+        </select>
+      </div>
+
+	  
+	  
+          <button class="act btn-save" onclick="saveDevConfig()">💾 СОХРАНИТЬ НАСТРОЙКИ</button>
+    </div>
+
+    <div id="licCard" class="card" style="text-align:center; border:1px solid #374151;">
+      <div id="licStatusTxt" style="font-size:12px; color:#f59e0b; font-weight:bold; margin-bottom:6px;">
+        ⚠️ ДЕМО-РЕЖИМ (Мощность ограничена 15%)
+      </div>
+      <div style="font-size:11px; color:#9ca3af;">Код устройства для активации этого режима:</div>
+      <div id="licReqId" style="font-size:22px; font-weight:900; letter-spacing:1px; color:#fff; margin:6px 0; user-select:all;">
+        TP-000000-M1
+      </div>
+      <div id="licForm" class="grid2" style="margin-top:8px;">
+        <input type="text" id="licInput" maxlength="8" placeholder="Введите 8-знач. ключ" style="text-transform:uppercase; text-align:center;">
+        <button class="act btn-start" style="margin-top:0; padding:10px;" onclick="sendActivate()">🔑 АКТИВИРОВАТЬ</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+
+<script src="sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+
