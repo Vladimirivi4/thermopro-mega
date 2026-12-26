@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Симулятор пульта ThermoPRO NODE-8</title>
 <style>
+body{background:#0d1015;color:#f3f4f6;margin:0;padding:10px}
   *{box-sizing:border-box;font-family:sans-serif}
   .w{max-width:560px;margin:0 auto}
   .c{background:#171b22;border:1px solid #262c36;border-radius:12px;padding:12px;margin-bottom:10px}
@@ -52,13 +53,25 @@
     <div id="busInfo" style="font-size:12px;color:#10b981;margin:8px 0"></div>
     <div id="sensSetup"></div>
     <button class="act" onclick="saveSens()">💾 Сохранить датчики</button>
-  </div></div>
+	  
+	  </div></div>
+	  
 
-  <div id="v2" style="display:none"><div class="c">
-    <b>⚙️ Режимы и автоматика 8 реле</b>
-    <div id="rulesSetup"></div>
-    <button class="act" onclick="saveRules()">💾 Сохранить правила реле</button>
-  </div></div>
+
+   <div id="v2" style="display:none">
+    <div class="c">
+      <b>⚙️ Режимы и автоматика 8 реле</b>
+      <div id="rulesSetup"></div>
+      <button class="act" onclick="saveRules()">💾 Сохранить правила реле</button>
+    </div>
+
+    <div id="inCard" class="c" style="border-color:#3b82f6;">
+      <b>🔘 Физические входы PCF8574 (0x21) — Выключатели / Протечка / Герконы</b>
+      <div id="inSetup"></div>
+      <button class="act" onclick="alert('Правила 8 входов в демо-режиме применены!')">💾 Сохранить правила входов</button>
+    </div>
+  </div>
+
 
   <div id="v3" style="display:none"><div class="c">
     <b>📶 Сеть и брокер MQTT (HA / MajorDoMo)</b>
@@ -107,6 +120,17 @@ let simDb = {
     { n: "Кран Воды",      m: 0, s: 0, t: 22.0, h: 0.5, fs: 0 },
     { n: "Резерв",         m: 0, s: 0, t: 22.0, h: 0.5, fs: 0 }
   ],
+    inRules: [
+    { n: "Кнопка Свет Двор",   m: 1, r: 4 },
+    { n: "Выкл. Вытяжка",      m: 2, r: 5 },
+    { n: "Кнопка Ворота",      m: 1, r: 2 },
+    { n: "Датчик Протечки",    m: 3, r: 6 },
+    { n: "Геркон Дверь",       m: 4, r: 4 },
+    { n: "Мастер-выключатель", m: 1, r: 8 },
+    { n: "Вход 7 (Резерв)",    m: 0, r: 6 },
+    { n: "Вход 8 (Резерв)",    m: 0, r: 7 }
+  ],
+
   net: { me: 1, ssid: "Home_WiFi", pass: "********", mh: "192.168.0.105", mp: 1883, mu: "", mw: "", mt: "ThermoNODE_DEMO" }
 };
 
@@ -219,6 +243,23 @@ function renderSetup(){
   });
   document.getElementById('rulesSetup').innerHTML=rh;
   for(let i=0;i<8;i++) updRuleUI(i);
+    let ih = '';
+  db.inRules.forEach((ir, i) => {
+    let ro = '';
+    db.rules.forEach((r, ri) => ro += `<option value="${ri}" ${ir.r==ri?'selected':''}>${ri+1}. ${r.n}</option>`);
+    ro += `<option value="8" ${ir.r==8?'selected':''}>⚡ ВСЕ 8 РЕЛЕ (Мастер-кнопка)</option>`;
+    ih += `<div class="rcard">`;
+    ih += `<div class="g2"><input id="in_${i}" value="${ir.n}"><select id="im_${i}">`;
+    ih += `<option value="0" ${ir.m==0?'selected':''}>Только MQTT</option>`;
+    ih += `<option value="1" ${ir.m==1?'selected':''}>Кнопка (Переключить)</option>`;
+    ih += `<option value="2" ${ir.m==2?'selected':''}>Выключатель (Повторить)</option>`;
+    ih += `<option value="3" ${ir.m==3?'selected':''}>Протечка (ВЫКЛ при замык.)</option>`;
+    ih += `<option value="4" ${ir.m==4?'selected':''}>Дверь (ВКЛ при размык.)</option>`;
+    ih += `</select></div>`;
+    ih += `<div style="margin-top:4px"><select id="ir_${i}">${ro}</select></div></div>`;
+  });
+  document.getElementById('inSetup').innerHTML = ih;
+
 }
 
 function saveSens(){alert('Настройки датчиков в демо-режиме применены!');}
@@ -230,13 +271,12 @@ function saveRules(){
   fetch('/saverules?'+q).then(()=>{load(true);alert('Правила реле применены!');});
 }
 
-
 window.addEventListener("load", () => {
   load(true);
   setInterval(() => load(false), 1500);
 });
-
 </script>
 <script src="nav.js"></script>
 </body>
 </html>
+

@@ -1,30 +1,25 @@
-// =========================================================================
-// ЕДИНОЕ МЕНЮ ПРОЕКТОВ THERMOPRO С РАСКРЫВАЮЩИМСЯ СПИСКОМ МАНУАЛОВ
-// =========================================================================
 (function() {
-  // Чтобы временно скрыть любой пункт — поставьте // в начале строки!
   const projects = [
     { title: "ThermoPRO MEGA 6-в-1", sub: "Автоклав, Коптильня, Инкубатор", url: "index.html", badge: "ХИТ", color: "#10b981" },
     { title: "Симулятор MEGA",       sub: "Тест пульта 6-в-1 в браузере", url: "demo.html", badge: "DEMO", color: "#8b5cf6" },
-    { title: "ThermoPRO DISTILL",    sub: "Ректификация, Потстилл, Затирание", url: "distill2.html", badge: "NEW", color: "#3b82f6" },
+    { title: "ThermoPRO DISTILL",    sub: "Ректификация, Потстилл, Затирание", url: "distill.html", badge: "NEW", color: "#3b82f6" },
     { title: "Симулятор DISTILL",    sub: "Тест колонны в браузере", url: "distill_demo.html", badge: "DEMO", color: "#2563eb" },
+    { title: "ESP-01 PREMIUM",       sub: "Умный дом, I2C, 8 реле и MQTT", url: "ESP01_premium.html", badge: "NEW", color: "#f59e0b" },
+    { title: "Симулятор NODE-8",     sub: "Тест пульта I2C в браузере", url: "ThermoPRO_NODE8.html", badge: "DEMO", color: "#10b981" },
     {
       title: "📄 Мануалы и схемы",
       sub: "Распиновка, подключение, PDF",
       isGroup: true,
       children: [
         { title: "Мануал: MEGA 6-в-1", sub: "Автоклав, коптильня, бойлер", url: "manual.html" },
-        { title: "Мануал: DISTILL",    sub: "Колонна, датчики, PZEM-004T", url: "distill_manual.html" }
-		{ title: "Мануал: NODE-8 (I2C)", sub: "ESP-01S, PCF8574 (0x20/0x21)", url: "node8_manual.html" }
-
+        { title: "Мануал: DISTILL",    sub: "Колонна, датчики, PZEM-004T", url: "distill_manual.html" },
+        { title: "Мануал: NODE-8 (I2C)", sub: "ESP-01S, PCF8574 (0x20/0x21)", url: "node8_manual.html" }
       ]
     },
     { title: "Калибровка датчиков",  sub: "Методика: лёд, кипяток и барометр", url: "calib.html", badge: "", color: "" },
-   // { title: "Фото сборки и тестов", sub: "Хронология живых запусков", url: "gallery.html", badge: "", color: "" }
-   { title: "ESP-01 PREMIUM",   sub: "Умный дом, I2C, 8 реле и MQTT", url: "ESP01_premium.html",   badge: "NEW",  color: "#f59e0b" },
-	{ title: "Симулятор NODE-8", sub: "Тест пульта I2C в браузере",   url: "ThermoPRO_NODE8.html", badge: "DEMO", color: "#10b981" },
+    { title: "Фото сборки и тестов", sub: "Хронология живых запусков", url: "gallery.html", badge: "", color: "" }
   ];
-	
+
   const css = `
     body { margin: 0; background: #0d1015; color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .app-shell { display: flex; min-height: 100vh; }
@@ -91,7 +86,8 @@
     </a>`;
   }).join("");
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function initNav() {
+    if (document.getElementById("sbMenu")) return;
     let oldContent = document.body.innerHTML;
     document.body.innerHTML = `
       <div class="mob-bar">
@@ -109,5 +105,11 @@
         <main class="main-area">${oldContent}</main>
       </div>
     `;
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initNav);
+  } else {
+    initNav();
+  }
 })();
