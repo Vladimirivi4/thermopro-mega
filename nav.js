@@ -7,6 +7,7 @@
     { title: "ThermoPRO DISTILL",    sub: "Ректификация, Потстилл, Затирание", url: "distill.html", badge: "NEW", color: "#3b82f6" },
     { title: "Онлайн-симулятор - ThermoPRO MEGA",     sub: "Тест пульта прямо в браузере", url: "demo.html", badge: "DEMO", color: "#8b5cf6" },
 	{ title: "Симулятор DISTILL", sub: "Тест ректификации в браузере", url: "distill_demo.html", badge: "DEMO", color: "#2563eb" },
+	{ title: "Калибровка датчиков",  sub: "Методика: лёд, кипяток и барометр", url: "calib.html", badge: "", color: "" },
     { title: "Фото сборки и тестов", sub: "Хронология живых запусков", url: "gallery.html", badge: "", color: "" },
     { title: "Мануал и схемы (PDF)", sub: "Распиновка, подключение, А4", url: "manual.html", badge: "", color: "" },
     { title: "Умный Дом (MQTT)",     sub: "Гараж, теплица, Home Assistant", url: "#", badge: "СКОРО", color: "#f59e0b" }
