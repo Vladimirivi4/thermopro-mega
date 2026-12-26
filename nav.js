@@ -19,7 +19,8 @@
     },
     { title: "Калибровка датчиков",  sub: "Методика: лёд, кипяток и барометр", url: "calib.html", badge: "", color: "" },
    // { title: "Фото сборки и тестов", sub: "Хронология живых запусков", url: "gallery.html", badge: "", color: "" }
-    { title: "Умный Дом (MQTT)", sub: "ESP-01S + I2C, HA и MajorDoMo", url: "ESP01_premium.html", badge: "NEW", color: "#f59e0b" }
+    { title: "ESP-01 PREMIUM", sub: "Умный дом, I2C, 8 реле и MQTT", url: "ESP01_premium.html", badge: "NEW", color: "#f59e0b" }
+
 
   ];
 
