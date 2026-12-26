@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ThermoPRO DISTILL</title>
+<style>
+  :root { --bg:#0d1015; --card:#171b22; --acc:#3b82f6; --grn:#10b981; --yel:#f59e0b; --red:#ef4444; --txt:#f3f4f6; --mut:#9ca3af; --brd:#262c36; }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--txt); margin: 0; padding: 10px; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--brd); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .top-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .brand { font-weight: bold; font-size: 16px; color: #fff; }
+  .pzem-badge { font-size: 11px; background: #1e293b; color: #a78bfa; padding: 3px 8px; border-radius: 8px; font-weight: bold; }
+
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
+  .tab { padding: 9px 4px; background: var(--card); border: 1px solid var(--brd); color: var(--mut); border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; text-align: center; }
+  .tab.act { background: var(--acc); color: #fff; border-color: #60a5fa; }
+
+  .stat-bar { text-align: center; font-size: 13px; font-weight: bold; padding: 9px; border-radius: 8px; background: #1f242e; color: var(--yel); margin-bottom: 10px; border: 1px solid #374151; }
+  .stat-err { background: rgba(239,68,68,0.2); color: #fca5a5; border-color: var(--red); }
+  .stat-ok  { background: rgba(16,185,129,0.2); color: #6ee7b7; border-color: var(--grn); }
+
+  /* Сетка 8 датчиков (пустые скрываются автоматически!) */
+  .s-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+  .s-box { background: #0b0e13; border: 1px solid var(--brd); border-radius: 8px; padding: 6px 4px; text-align: center; }
+  .s-lbl { font-size: 10px; color: var(--mut); }
+  .s-val { font-size: 17px; font-weight: bold; color: var(--grn); margin-top: 2px; }
+
+  /* Индикаторы выходов */
+  .out-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; text-align: center; font-size: 11px; margin-bottom: 8px; }
+  .out-pill { background: #11141a; border: 1px solid var(--brd); border-radius: 6px; padding: 5px 2px; color: var(--mut); font-weight: bold; }
+  .out-on { background: rgba(59,130,246,0.2); border-color: var(--acc); color: #fff; }
+
+  canvas { width: 100%; height: 95px; background: #0b0e13; border: 1px solid var(--brd); border-radius: 8px; display: block; margin-bottom: 6px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  label { display: block; font-size: 11px; color: var(--mut); margin: 6px 0 3px; }
+  input, select { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid #374151; background: #0d1015; color: #fff; font-size: 14px; }
+  button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; color: #fff; margin-top: 8px; }
+  .btn-start { background: var(--grn); }
+  .btn-stop  { background: var(--red); }
+  .btn-sec   { background: #262c36; font-size: 13px; padding: 10px; }
+  .btn-next  { background: var(--yel); color: #000; }
+
+  .lic-box { background: rgba(245,158,11,0.1); border: 1px solid var(--yel); border-radius: 8px; padding: 8px; margin-top: 10px; font-size: 12px; }
+  .bind-item { background: #0d1015; border: 1px solid var(--brd); border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; }
+  .cal-grid input { padding: 5px; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-hdr">
+    <div class="brand" id="devNameHdr">🧪 ThermoPRO DISTILL</div>
+    <div class="pzem-badge" id="pzemHdr">PZEM: поиск...</div>
+  </div>
+
+  <div class="tabs">
+    <div id="tab0" class="tab act" onclick="switchTab(0)">🧪 Ректификация</div>
+    <div id="tab1" class="tab" onclick="switchTab(1)">🔥 Потстилл</div>
+    <div id="tab2" class="tab" onclick="switchTab(2)">🌾 Затирание</div>
+    <div id="tab3" class="tab" style="color:#10b981;" onclick="switchTab(3)">🌡️ Датчики / Wi-Fi</div>
+  </div>
+
+  <!-- ОСНОВНОЙ РАБОЧИЙ ПУЛЬТ (Вкладки 0, 1, 2) -->
+  <div id="viewMain">
+    <div id="statBox" class="stat-bar">ОЖИДАНИЕ ЗАПУСКА</div>
+
+    <div class="card">
+      <div class="s-grid" id="sensorCards"></div>
+      <div class="out-row">
+        <div id="outMain" class="out-pill">ТЭН: 0%</div>
+        <div id="outBoost" class="out-pill">Разгон: ВЫКЛ</div>
+        <div id="outProd" class="out-pill">Отбор: 0%</div>
+        <div id="outWater" class="out-pill">Вода: 0%</div>
+      </div>
+      <canvas id="chart" width="480" height="95"></canvas>
+    </div>
+
+    <div class="card">
+      <label>Пресет (Рецепт)</label>
+      <div class="grid2">
+        <select id="slotSel" onchange="loadSlot()"></select>
+        <input type="text" id="slotName" placeholder="Название пресета">
+      </div>
+
+      <div class="grid2">
+        <div><label>Мощность (Вт, с PZEM)</label><input type="number" id="inW" step="50"></div>
+        <div><label>Мощность (% резерв)</label><input type="number" id="inWp" min="10" max="100"></div>
+      </div>
+
+      <div id="grpBoost">
+        <div class="grid2">
+          <div><label>Откл. разгона IO2 (°C)</label><input type="number" step="0.5" id="inBst"></div>
+          <div><label id="lblStopT">Стоп по кубу (°C)</label><input type="number" step="0.1" id="inCst"></div>
+        </div>
+      </div>
+
+      <div id="grpRect">
+        <div class="grid2">
+          <div><label>Стабилизация (мин)</label><input type="number" id="inStab"></div>
+          <div><label>Отбор голов (мин)</label><input type="number" id="inHm"></div>
+          <div><label>Скорость голов (%)</label><input type="number" id="inHp" min="5" max="100"></div>
+          <div><label>Скорость тела (%)</label><input type="number" id="inBp" min="5" max="100"></div>
+          <div><label>Дельта Старт-Стоп (°C)</label><input type="number" step="0.05" id="inDlt"></div>
+          <div><label>Декремент после Стопа (%)</label><input type="number" id="inDec" min="0" max="50"></div>
+        </div>
+      </div>
+
+      <div id="grpWater">
+        <label>Авто-экономия воды: цель на выходе ДЭФа (°C, 0 = всегда 100%)</label>
+        <input type="number" step="1" id="inWt">
+      </div>
+
+      <div id="grpMash" style="display:none;">
+        <div class="grid2">
+          <div><label>Темп. паузы (°C)</label><input type="number" step="0.1" id="inMashT"></div>
+          <div><label>Время паузы (мин)</label><input type="number" id="inMashM"></div>
+        </div>
+      </div>
+
+      <button id="btnNext" class="btn-next" style="display:none;" onclick="sendCmd('next')">⏭️ СЛЕДУЮЩИЙ ЭТАП / СМЕНА ТАРЫ</button>
+      <button id="btnRun" class="btn-start" onclick="startProcess()">▶ ЗАПУСТИТЬ</button>
+      <button id="btnStop" class="btn-stop" style="display:none;" onclick="sendCmd('stop')">⏹ ОСТАНОВИТЬ</button>
+      <button class="btn-sec" onclick="saveSlot()">💾 Сохранить изменения в пресет</button>
+
+      <!-- Плашка активации модуля -->
+      <div id="licPanel" class="lic-box" style="display:none;">
+        <div>🔒 <b>Демо-режим (мощность до 15%)</b>. Код модуля: <b id="licReqId" style="color:#fff;">--</b></div>
+        <div class="grid2" style="margin-top:6px;">
+          <input type="text" id="licKeyIn" placeholder="Введите 8-значный ключ">
+          <button class="btn-start" style="margin-top:0; padding:8px;" onclick="activateMod()">🔑 Активировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 3: ПРИВЯЗАТОР 8 ДАТЧИКОВ, КАЛИБРОВКА И WI-FI -->
+  <div id="viewSetup" style="display:none;">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b>🌡️ Привязатор 8 датчиков</b>
+        <button class="btn-sec" style="width:auto; margin:0; padding:6px 10px;" onclick="scanBus()">🔍 Сканировать шину (1-Wire)	</button>
+      </div>
+      <div id="scanList" style="font-size:12px; color:#10b981; margin:8px 0;">Нажмите «Сканировать шину» и погрейте нужный датчик рукой</div>
+      <div id="rolesBox"></div>
+      <div class="grid2">
+        <div><label>Авария ТСА (°C)</label><input type="number" step="1" id="cfgTsa" value="45"></div>
+        <div><label>Порог датчика уровня A0</label><input type="number" id="cfgLvl" value="500"></div>
+      </div>
+      <button class="btn-start" onclick="saveSensors()">💾 Сохранить привязку и калибровку</button>
+	  <button class="btn-sec" onclick="window.open('/manual.html','_blank')">📄 Схема подключения (Мануал)</button>
+    </div>
+
+    <div class="card">
+      <b>📶 Настройки Wi-Fi и имени контроллера</b>
+      <label>Имя в сети / Точка доступа</label><input type="text" id="wDname">
+      <label>Домашний Wi-Fi (SSID)</label><input type="text" id="wSsid">
+      <label>Пароль Wi-Fi</label><input type="password" id="wPass">
+      <label>Пароль OTA (прошивка по воздуху)</label><input type="text" id="wOta">
+      <button class="btn-sec" onclick="saveWifi()">💾 Сохранить Wi-Fi и перезагрузить</button>
+    </div>
+  </div>
+</div>
+<script src="app.js?v=1"></script>
+</body>
+</html>
