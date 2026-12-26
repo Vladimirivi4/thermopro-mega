@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThermoPRO DISTILL — Автоматика ректификации, потстилла и затирания</title>
+<style>
+  :root { --card:#171b22; --acc:#3b82f6; --grn:#10b981; --yel:#f59e0b; --txt:#f3f4f6; --mut:#9ca3af; --brd:#262c36; }
+  * { box-sizing: border-box; }
+  .hero { background: var(--card); border: 1px solid var(--acc); border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+  .tag { display: inline-block; background: rgba(59,130,246,0.18); color: #60a5fa; font-weight: bold; font-size: 12px; padding: 4px 10px; border-radius: 20px; margin-bottom: 10px; }
+  h1 { margin: 0 0 8px; font-size: 26px; color: #fff; }
+  h2 { font-size: 19px; margin: 26px 0 12px; border-left: 4px solid var(--acc); padding-left: 10px; color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--brd); border-radius: 12px; padding: 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; color: #fff; }
+  .card p { margin: 0; font-size: 13px; color: var(--mut); line-height: 1.5; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .btn { padding: 11px 18px; border-radius: 8px; font-weight: bold; text-decoration: none; font-size: 14px; display: inline-block; }
+  .btn-blu { background: var(--acc); color: #fff; }
+  .btn-sec { background: #262c36; color: #fff; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; font-size: 13px; }
+  th, td { padding: 10px 12px; border: 1px solid var(--brd); text-align: left; }
+  th { background: #1f242e; color: var(--acc); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="tag">НОВЫЙ ПРОЕКТ НА БАЗЕ ESP-12F RELAY X2</span>
+  <h1>🧪 ThermoPRO DISTILL (Ректификация • Потстилл • Затирание)</h1>
+  <p style="color:var(--mut); font-size:14px; margin:0;">
+    Умная автоматика для ректификационной колонны, перегонного куба и пивоварения с управлением со смартфона, стабилизацией мощности в Ваттах и защитой по ТСА.
+  </p>
+  <div class="btn-row">
+    <a href="Dbin/ThermoPRO_DISTILL_DEMO.bin" class="btn btn-blu">⬇️ Скачать прошивку (Скоро релиз)</a>
+    <a href="manual.html" class="btn btn-sec">📄 Распиновка и схемы</a>
+  </div>
+</div>
+
+<h2>3 полноценных режима в одном контроллере</h2>
+<div class="grid">
+  <div class="card">
+    <h3>💎 1. Ректификация (Старт-Стоп + Декремент)</h3>
+    <p>Разгон двумя ТЭНами → работа колонны на себя → покапельный отбор голов по ШИМ → автопауза на смену тары → отбор тела со снижением скорости после каждого срабатывания «Стопа» по дельте в царге.</p>
+  </div>
+  <div class="card">
+    <h3>🔥 2. Потстилл (Быстрый перегон браги)</h3>
+    <p>Максимальный разгон куба на двух ТЭНах, автоматическое включение воды охлаждения при 65 °C и полное отключение нагрева при достижении заданной температуры в кубе.</p>
+  </div>
+  <div class="card">
+    <h3>🌾 3. Затирание солода и Су-вид</h3>
+    <p>Точный ПИД-нагрев и удержание температурных пауз (52°C, 62°C, 72°C, 78°C) с точностью до 0.1 °C без перелёта и пригорания.</p>
+  </div>
+</div>
+
+<h2>Чем ThermoPRO DISTILL превосходит коробочные аналоги</h2>
+<table>
+  <tr>
+    <th>Функция</th>
+    <th>Обычный «Старт-Стоп» (12 000 ₽)</th>
+    <th>ThermoPRO DISTILL</th>
+  </tr>
+  <tr>
+    <td><b>Регулировка скорости отбора</b></td>
+    <td>Нет (приходится крутить игольчатый кран руками)</td>
+    <td><b>Цифровой ШИМ клапана (5–100%) + авто-декремент</b></td>
+  </tr>
+  <tr>
+    <td><b>Стабилизация мощности ТЭНа</b></td>
+    <td>Нет (не управляет ТЭНом вообще)</td>
+    <td><b>Стабилизация Ватт через PZEM-004T + разгон IO2</b></td>
+  </tr>
+  <tr>
+    <td><b>Количество датчиков</b></td>
+    <td>1 датчик (только узел отбора)</td>
+    <td><b>До 8 датчиков DS18B20 на 1 проводе + Привязатор</b></td>
+  </tr>
+  <tr>
+    <td><b>Защита при отключении воды</b></td>
+    <td>Нет (ТЭН продолжает кипятить куб)</td>
+    <td><b>Мгновенная аварийная остановка по датчику ТСА (&gt;45°C)</b></td>
+  </tr>
+  <tr>
+    <td><b>Экономия воды и контроль тары</b></td>
+    <td>Нет</td>
+    <td><b>ШИМ-контроль слива воды + датчик уровня в банке</b></td>
+  </tr>
+</table>
+
+<script src="nav.js"></script>
+</body>
+</html>
