@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThermoPRO DISTILL — Умная автоматика ректификации, потстилла и затирания</title>
+<style>
+  :root { --card:#171b22; --acc:#3b82f6; --grn:#10b981; --yel:#f59e0b; --red:#ef4444; --txt:#f3f4f6; --mut:#9ca3af; --brd:#262c36; }
+  * { box-sizing: border-box; }
+  .hero { background: var(--card); border: 1px solid var(--acc); border-radius: 14px; padding: 24px; margin-bottom: 22px; }
+  .tag { display: inline-block; background: rgba(59,130,246,0.18); color: #60a5fa; font-weight: bold; font-size: 12px; padding: 4px 12px; border-radius: 20px; margin-bottom: 10px; }
+  h1 { margin: 0 0 10px; font-size: 26px; color: #fff; line-height: 1.25; }
+  h2 { font-size: 20px; margin: 30px 0 14px; border-left: 4px solid var(--acc); padding-left: 12px; color: #fff; }
+  .lead { color: var(--mut); font-size: 15px; line-height: 1.55; margin: 0 0 16px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { padding: 12px 18px; border-radius: 8px; font-weight: bold; text-decoration: none; font-size: 14px; display: inline-block; transition: 0.15s; }
+  .btn-grn { background: var(--grn); color: #fff; }
+  .btn-pur { background: #8b5cf6; color: #fff; }
+  .btn-sec { background: #262c36; color: #fff; border: 1px solid #374151; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--brd); border-radius: 12px; padding: 18px; }
+  .card h3 { margin: 0 0 8px; font-size: 16px; color: #fff; }
+  .card p, .card li { margin: 0; font-size: 13.5px; color: var(--mut); line-height: 1.55; }
+  .card ul { padding-left: 18px; margin: 6px 0 0; }
+  .card li { margin-bottom: 5px; }
+  .card b { color: #fff; }
+
+  .table-wrap { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid var(--brd); margin-bottom: 18px; }
+  table { width: 100%; min-width: 620px; border-collapse: collapse; background: var(--card); font-size: 13.5px; }
+  th, td { padding: 11px 12px; border-bottom: 1px solid var(--brd); border-right: 1px solid var(--brd); text-align: left; }
+  th { background: #1f242e; color: var(--acc); }
+  .win { color: #6ee7b7; font-weight: bold; }
+  .lose { color: #fca5a5; }
+
+  .dl-box { background: #11141a; border: 1px solid #374151; border-radius: 10px; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .dl-title { font-weight: bold; font-size: 15px; color: #fff; }
+  .dl-sub { font-size: 12px; color: var(--mut); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="tag">РЕЛИЗ v1.0 • УНИВЕРСАЛЬНАЯ БАЗА ESP-12F RELAY X2</span>
+  <h1>🧪 ThermoPRO DISTILL — Профессиональная автоматика для винокурения и пивоварения</h1>
+  <p class="lead">
+    Полноценный программно-аппаратный комплекс для <b>ректификации спирта 96.6%</b>, <b>быстрого потстилла браги</b> и <b>затирания солода по температурным паузам</b>. Управление со смартфона без интернета, стабилизация мощности в Ваттах через <code>PZEM-004T</code>, 8 датчиков на одной шине и многоуровневая защита.
+  </p>
+  <div class="btn-row">
+    <a href="#download" class="btn btn-grn">⬇️ Скачать прошивки (Dbin)</a>
+    <a href="distill_demo.html" class="btn btn-pur">🎮 Запустить онлайн-симулятор колонны</a>
+    <a href="distill_manual.html" class="btn btn-sec">📄 Распиновка и схемы подключения</a>
+  </div>
+</div>
+
+<h2>Почему ThermoPRO DISTILL превосходит магазинные аналоги</h2>
+<div class="grid2">
+  <div class="card">
+    <h3>⚡ 1. Настоящая стабилизация Ватт вместо «слепых» диммеров</h3>
+    <p>Обычные регуляторы на симисторах (типа МР248) не видят просадок в сети: упало напряжение в розетке с 230В до 205В — мощность в кубе рухнула на 20%, и флегмовое число сбилось. В связке с недорогим счётчиком <b>PZEM-004T v3.0</b> наш контроллер сам измеряет реальную мощность и удерживает заданные Ватты (например, <b>1850 Вт</b>) с точностью до единиц Ватт, а заодно считает расход <b>кВт·ч</b> за погон.</p>
+  </div>
+  <div class="card">
+    <h3>🚀 2. Разгон куба двумя ТЭНами (Основной + IO2)</h3>
+    <p>Не нужно ждать полтора часа, пока закипит 30-литровый бак. На этапе разгона автоматика включает сразу <b>два ТЭНа</b> (например, 2 кВт + 1.5 кВт), а при подходе к закипанию (на <b>76 °C</b>) сама навсегда отключает разгонный канал <code>IO2</code> и переводит колонну на плавную предзахлёбную мощность.</p>
+  </div>
+  <div class="card">
+    <h3>💎 3. Цифровой ШИМ-отбор + Декремент (вместо игольчатого крана)</h3>
+    <p>В дешёвых коробочных «Старт-Стопах» клапан работает только «открыт/закрыт», и скорость отбора приходится ловить вручную игольчатым краном. В <b>ThermoPRO DISTILL</b> скорость голов и тела задаётся в процентах прямо с телефона, а после каждого срабатывания «Стопа» по температуре царги срабатывает <b>Декремент</b> — автоматика сама снижает скорость отбора, дожимая чистый спирт досуха без проскока сивухи.</p>
+  </div>
+  <div class="card">
+    <h3>🌡️ 4. До 8 датчиков на 1 проводе + Живой «Привязатор»</h3>
+    <p>Подключите от 2 до 8 цифровых датчиков <b>DS18B20</b> параллельно на одну линию. Встроенный «Привязатор» сам найдёт их на шине: достаточно погреть нужный датчик рукой, он подсветится на экране, и вы в один клик назначите ему роль (Куб, Низ, Середина, Верх, Дефлегматор, ТСА, Вход/Выход воды) плюс откалибруете по 2 точкам.</p>
+  </div>
+</div>
+
+<h2>3 полноценных режима в одном контроллере</h2>
+<div class="grid3">
+  <div class="card">
+    <h3>🧪 1. Ректификация (5 этапов)</h3>
+    <ul>
+      <li><b>Разгон</b> двумя ТЭНами до порога;</li>
+      <li><b>Стабилизация</b> («работа на себя») с фиксацией опорной температуры низа царги;</li>
+      <li><b>Отбор голов</b> покапельно по ШИМ;</li>
+      <li><b>Пауза на смену тары</b> со звуковым сигналом (или по датчику уровня);</li>
+      <li><b>Отбор тела</b> со «Старт-Стопом» и декрементом до стопа по кубу.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>🔥 2. Потстилл (Перегонка браги)</h3>
+    <ul>
+      <li>Максимально быстрый разгон на двух ТЭНах;</li>
+      <li>Автоматическое открытие клапана воды охлаждения при <b>65 °C</b>;</li>
+      <li>Прямой отбор спирта-сырца на полной рабочей мощности до заданной температуры в кубе (<b>98.5–99 °C</b>) и полное автоотключение.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>🌾 3. Затирание солода и Су-вид</h3>
+    <ul>
+      <li>Точный <b>ПИД-алгоритм</b> с низкочастотным ШИМ (без перелёта по инерции ТЭНа);</li>
+      <li>Готовые пресеты температурных пауз (<b>52°C, 62°C, 72°C, 78°C</b>) и удержание температуры с точностью <b>±0.1 °C</b> по таймеру.</li>
+    </ul>
+  </div>
+</div>
+<h2>Честное сравнение с магазинными и Open-Source системами</h2>
+<div class="table-wrap">
+  <table>
+    <tr>
+      <th>Параметр / Функция</th>
+      <th>Коробочный «Старт-Стоп» (Ozon / WB)</th>
+      <th>Популярные Wi-Fi блоки (LuckyBox и др.)</th>
+      <th>ThermoPRO DISTILL (Наши руки)</th>
+    </tr>
+    <tr>
+      <td><b>Стоимость решения</b></td>
+      <td>11 000 – 15 000 ₽ (с узлом отбора)</td>
+      <td>18 500 – 25 000 ₽</td>
+      <td class="win">В 4–5 раз дешевле (серийная плата ESP-12F)</td>
+    </tr>
+    <tr>
+      <td><b>Управление нагревом ТЭНа</b></td>
+      <td class="lose">Нет (не управляет ТЭНом вообще)</td>
+      <td>Требуется отдельный внешний РМ</td>
+      <td class="win">Прямое управление SSR + разгон IO2</td>
+    </tr>
+    <tr>
+      <td><b>Стабилизация мощности (Вт)</b></td>
+      <td class="lose">Нет</td>
+      <td>Опционально</td>
+      <td class="win">Встроена через PZEM-004T (+ счётчик кВт·ч)</td>
+    </tr>
+    <tr>
+      <td><b>Регулировка отбора (ШИМ)</b></td>
+      <td class="lose">Только вручную игольчатым краном</td>
+      <td>Есть</td>
+      <td class="win">Цифровой ШИМ клапана + Авто-Декремент</td>
+    </tr>
+    <tr>
+      <td><b>Количество датчиков</b></td>
+      <td class="lose">1 шт. (только узел отбора)</td>
+      <td>3–4 шт.</td>
+      <td class="win">До 8 шт. DS18B20 + Живой Привязатор</td>
+    </tr>
+    <tr>
+      <td><b>Калибровка датчиков</b></td>
+      <td class="lose">Нет или сдвиг ±1 точка</td>
+      <td>Сдвиг ±1 точка</td>
+      <td class="win">Двухточечная (Лёд + Кипяток) в 1 клик</td>
+    </tr>
+    <tr>
+      <td><b>Защита по ТСА и экономия воды</b></td>
+      <td class="lose">Нет (при отключении воды ТЭН кипит)</td>
+      <td>Частично</td>
+      <td class="win">Стоп по ТСА (&gt;45°C) + ШИМ-экономия воды</td>
+    </tr>
+  </table>
+</div>
+
+<h2>4 рубежа автоматической безопасности</h2>
+<div class="card">
+  <ul>
+    <li><b>1. Авария ТСА (пропала вода в кране):</b> Если воду отключили или пережало шланг, горячий пар пойдёт в трубку связи с атмосферой. При нагреве датчика ТСА выше <b>45 °C</b> автоматика за 1 секунду обесточит ТЭНы, закроет клапаны и включит сирену на телефоне.</li>
+    <li><b>2. Контроль переполнения приёмной тары (вход A0):</b> При срабатывании датчика уровня в крышке банки (или датчика протечки на полу) отбор автоматически ставится на паузу до смены ёмкости.</li>
+    <li><b>3. Защита от обрыва датчика и аппаратный Watchdog:</b> При потере связи с датчиком куба все силовые выходы мгновенно отключаются.</li>
+    <li><b>4. Авто-экономия воды охлаждения:</b> По датчику на сливном шланге (<code>8. Вода Выход</code>) контроллер импульсно дозирует подачу воды, удерживая температуру слива около <b>48 °C</b> и снижая расход воды в 2–3 раза.</li>
+  </ul>
+</div>
+
+<h2 id="download">⬇️ Скачать готовые прошивки (Папка Dbin)</h2>
+<div class="card">
+  <p style="margin-bottom:12px;">Все прошивки собраны в единый образ <b>4 МБ (прошивка + веб-интерфейс + мануал)</b> и прошиваются одним кликом через Flash Download Tool. В базовом режиме работают на 15% мощности для проверки стенда; активация модулей на 100% — по индивидуальному коду платы.</p>
+
+  <div class="dl-box">
+    <div>
+      <div class="dl-title">🌟 ThermoPRO DISTILL ALL-IN-ONE (Все 3 режима в одном)</div>
+      <div class="dl-sub">Ректификация + Потстилл + Затирание солода • Полный образ 4 МБ</div>
+    </div>
+    <a href="Dbin/DISTIL_DEMO_M_ALL.bin" class="btn btn-grn">⬇️ Скачать ALL.bin</a>
+  </div>
+
+  <div class="dl-box">
+    <div>
+      <div class="dl-title">🧪 Модуль D1: Только Ректификация (Старт-Стоп + Декремент)</div>
+      <div class="dl-sub">Облегчённый интерфейс исключительно под ректификационную колонну</div>
+    </div>
+    <a href="Dbin/DISTIL_D1.bin" class="btn btn-sec">⬇️ Скачать D1.bin</a>
+  </div>
+
+  <div class="dl-box">
+    <div>
+      <div class="dl-title">🔥 Модуль D2: Только Потстилл (Перегонка браги)</div>
+      <div class="dl-sub">Быстрый перегон на двух ТЭНах с автоотключением по температуре куба</div>
+    </div>
+    <a href="Dbin/DISTIL_D2.bin" class="btn btn-sec">⬇️ Скачать D2.bin</a>
+  </div>
+
+  <div class="dl-box">
+    <div>
+      <div class="dl-title">🌾 Модуль D3: Только Затирание солода / Су-вид</div>
+      <div class="dl-sub">Точный ПИД-контроллер температурных пауз для пивоварения</div>
+    </div>
+    <a href="Dbin/DISTIL_D3.bin" class="btn btn-sec">⬇️ Скачать D3.bin</a>
+  </div>
+</div>
+
+<script src="nav.js"></script>
+</body>
+</html>

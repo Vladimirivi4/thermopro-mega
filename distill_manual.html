@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Руководство и алгоритмы работы — ThermoPRO DISTILL</title>
+<style>
+  :root { --bg:#0d1015; --card:#171b22; --acc:#3b82f6; --grn:#10b981; --yel:#f59e0b; --red:#ef4444; --txt:#f3f4f6; --mut:#9ca3af; --brd:#262c36; }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--txt); margin: 0; padding: 14px; line-height: 1.55; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .btn { padding: 10px 14px; border-radius: 8px; font-weight: bold; text-decoration: none; font-size: 13px; background: #262c36; color: #fff; border: none; cursor: pointer; display: inline-block; }
+  .card { background: var(--card); border: 1px solid var(--brd); border-radius: 12px; padding: 15px; margin-bottom: 14px; break-inside: avoid; }
+  h1 { font-size: 21px; margin: 0 0 6px; color: #fff; }
+  h2 { font-size: 17px; margin: 24px 0 10px; border-left: 4px solid var(--acc); padding-left: 10px; color: #93c5fd; }
+  h3 { font-size: 15px; margin: 0 0 8px; color: #fff; }
+  p, li { font-size: 14px; color: var(--mut); margin: 6px 0; }
+  b { color: #fff; }
+  ul, ol { padding-left: 20px; margin: 6px 0; }
+  .svg-box { background: #11141a; border: 1px solid var(--brd); border-radius: 12px; padding: 10px; text-align: center; margin-bottom: 14px; break-inside: avoid; }
+  .svg-box svg { width: 100%; height: auto; max-width: 680px; display: block; margin: 0 auto; }
+  .table-wrap { width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid var(--brd); margin-bottom: 14px; }
+  table { width: 100%; min-width: 540px; border-collapse: collapse; font-size: 13px; background: var(--card); }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--brd); border-right: 1px solid var(--brd); text-align: left; }
+  th { background: #1f242e; color: var(--acc); }
+  code { background: #11141a; padding: 2px 5px; border-radius: 4px; color: var(--grn); border: 1px solid var(--brd); font-size: 12px; }
+  .note { background: rgba(245,158,11,0.1); border-left: 3px solid var(--yel); padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #fde68a; margin-top: 8px; }
+  @media print {
+    body { background: #fff !important; color: #111 !important; }
+    .no-print { display: none !important; }
+    .card, .svg-box, table { background: #fff !important; border: 1px solid #ccc !important; color: #111 !important; }
+    h1, h2, h3, b { color: #000 !important; }
+    p, li { color: #333 !important; }
+    svg text { fill: #111 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top no-print">
+    <a href="/" class="btn">⬅️ Назад в пульт</a>
+    <button onclick="window.print()" class="btn" style="background:var(--grn);">🖨️ Сохранить в PDF / Печать</button>
+  </div>
+
+  <div class="card" style="border-color:var(--acc);">
+    <h1>🧪 ThermoPRO DISTILL — Руководство, схемы и алгоритмы работы</h1>
+    <p style="margin:0;">Полная инструкция по размещению датчиков на колонне, подключению автоматики и логике процессов для начинающих и опытных винокуров.</p>
+  </div>
+
+  <h2>1. Схема колонны и расположение всех 8 датчиков</h2>
+  <div class="svg-box">
+    <svg viewBox="0 0 640 440" xmlns="http://w3.org">
+      <!-- Куб -->
+      <rect x="40" y="290" width="170" height="125" rx="14" fill="#1f242e" stroke="#6b7280" stroke-width="2.5"/>
+      <rect x="44" y="340" width="162" height="71" rx="10" fill="rgba(59,130,246,0.22)"/>
+      <text x="125" y="325" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">ПЕРЕГОННЫЙ КУБ</text>
+      <path d="M 55 395 L 150 395" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+      <text x="102" y="382" fill="#fca5a5" font-size="10" text-anchor="middle">Основной ТЭН (IO15)</text>
+      <path d="M 55 365 L 150 365" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 4"/>
+      <text x="102" y="354" fill="#fde68a" font-size="10" text-anchor="middle">Разгонный ТЭН (IO2)</text>
+
+      <!-- Царга -->
+      <rect x="107" y="115" width="36" height="175" fill="#1f242e" stroke="#6b7280" stroke-width="2"/>
+      <line x1="125" y1="125" x2="125" y2="280" stroke="#374151" stroke-width="20" stroke-dasharray="3 3"/>
+
+      <!-- Дефлегматор -->
+      <rect x="97" y="35" width="56" height="80" rx="8" fill="#1f242e" stroke="#3b82f6" stroke-width="2"/>
+      <text x="125" y="78" fill="#93c5fd" font-size="10" font-weight="bold" text-anchor="middle">ДЕФЛЕГМ.</text>
+
+      <!-- ТСА -->
+      <path d="M 125 35 L 125 15 L 175 15" fill="none" stroke="#9ca3af" stroke-width="2"/>
+      <circle cx="175" cy="15" r="5" fill="#ef4444"/>
+      <text x="186" y="19" fill="#fca5a5" font-size="11" font-weight="bold">6. ТСА (Авария &gt;45°C)</text>
+
+      <!-- Узел отбора и клапан -->
+      <path d="M 143 122 L 235 122 L 235 200" fill="none" stroke="#9ca3af" stroke-width="3"/>
+      <rect x="217" y="142" width="36" height="24" rx="4" fill="#10b981" stroke="#fff" stroke-width="1.5"/>
+      <text x="260" y="158" fill="#6ee7b7" font-size="11" font-weight="bold">Клапан отбора (RY1)</text>
+
+      <!-- Банка и датчик уровня -->
+      <rect x="212" y="200" width="46" height="62" rx="5" fill="none" stroke="#6b7280" stroke-width="2"/>
+      <circle cx="258" cy="212" r="5" fill="#f59e0b"/>
+      <text x="268" y="216" fill="#fde68a" font-size="11">Датчик уровня (A0)</text>
+
+      <!-- Вода вход и выход -->
+      <path d="M 153 102 L 235 102" fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+      <rect x="178" y="91" width="26" height="20" rx="4" fill="#2563eb" stroke="#fff" stroke-width="1"/>
+      <circle cx="235" cy="102" r="5" fill="#3b82f6"/>
+      <text x="246" y="106" fill="#93c5fd" font-size="11">7. Вода Вход + Клапан (RY2)</text>
+
+      <path d="M 153 52 L 235 52" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+      <circle cx="235" cy="52" r="5" fill="#f59e0b"/>
+      <text x="246" y="56" fill="#fde68a" font-size="11">8. Вода Выход (Авто-экономия)</text>
+
+      <!-- Метки датчиков слева -->
+      <circle cx="40" cy="315" r="5" fill="#f59e0b"/><text x="32" y="319" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="end">1. Куб</text>
+      <circle cx="107" cy="260" r="5" fill="#10b981"/><text x="98" y="264" fill="#10b981" font-size="11" font-weight="bold" text-anchor="end">2. Низ (20см)</text>
+      <circle cx="107" cy="200" r="5" fill="#10b981"/><text x="98" y="204" fill="#10b981" font-size="11" text-anchor="end">3. Середина</text>
+      <circle cx="107" cy="140" r="5" fill="#10b981"/><text x="98" y="144" fill="#10b981" font-size="11" text-anchor="end">4. Верх / УО</text>
+      <circle cx="97" cy="75" r="5" fill="#93c5fd"/><text x="88" y="79" fill="#93c5fd" font-size="11" text-anchor="end">5. Дефлегм.</text>
+
+      <!-- Блок контроллера -->
+      <rect x="415" y="285" width="205" height="130" rx="12" fill="#111827" stroke="#3b82f6" stroke-width="2"/>
+      <text x="517" y="315" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">ThermoPRO DISTILL</text>
+      <text x="517" y="335" fill="#3b82f6" font-size="11" text-anchor="middle">ESP-12F Relay X2</text>
+      <text x="517" y="358" fill="#9ca3af" font-size="10" text-anchor="middle">• Шина 1-Wire (IO13): до 8 шт. DS18B20</text>
+      <text x="517" y="375" fill="#9ca3af" font-size="10" text-anchor="middle">• PZEM-004T (IO14/IO12): стабилизация Вт</text>
+      <text x="517" y="392" fill="#9ca3af" font-size="10" text-anchor="middle">• Кнопка (IO0) + Светодиод (TXD)</text>
+    </svg>
+  </div>
+
+  <h2>2. Электрическая распиновка и подключение</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Пин платы</th><th>Назначение</th><th>Правила подключения</th></tr>
+      <tr><td><code>IO13 (D7)</code></td><td><b>Шина датчиков DS18B20</b></td><td>До 8 датчиков параллельно: VCC → <code>3.3V</code>, GND → <code>GND</code>, DATA → <code>IO13</code> + резистор <b>4.7 кОм</b> между DATA и 3.3V. Обязателен только датчик <b>1. Куб</b> (и <b>2. Низ царги</b> для ректификации).</td></tr>
+      <tr><td><code>IO15 (D8)</code></td><td><b>Основной ТЭН (SSR №1)</b></td><td>Плюс <code>(+)</code> SSR-DA на <code>IO15</code>, минус <code>(-)</code> на <code>GND</code>. Регулирует мощность куба.</td></tr>
+      <tr><td><code>IO2 (D4)</code></td><td><b>Разгонный ТЭН (SSR №2)</b></td><td>Плюс <code>(+)</code> второго SSR-DA на <code>IO2</code>, минус <code>(-)</code> на <code>GND</code>. Включается только на разгоне.</td></tr>
+      <tr><td><code>IO5 (D1)</code></td><td><b>Реле RY1 — Клапан отбора</b></td><td>Установить джампер <code>RY1</code>. Нормально-закрытый клапан (12В или 220В) узла отбора.</td></tr>
+      <tr><td><code>IO4 (D2)</code></td><td><b>Реле RY2 — Клапан воды</b></td><td>Установить джампер <code>RY2</code>. Подача воды охлаждения на холодильник/дефлегматор.</td></tr>
+      <tr><td><code>IO14 / IO12</code></td><td><b>PZEM-004T v3.0 (Ваттметр)</b></td><td><code>IO14 (D5)</code> → к <b>TX</b> PZEM; <code>IO12 (D6)</code> → к <b>RX</b> PZEM; питание <code>5V</code> и <code>GND</code>.</td></tr>
+      <tr><td><code>A0 (ADC)</code></td><td><b>Датчик уровня / Протечки</b></td><td>Два электрода в крышке приёмной банки (или датчик капель на полу) между <code>A0</code> и <code>GND</code>.</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    💡 <b>Про кольцо трансформатора тока PZEM-004T:</b> Индикаторная отвёртка не нужна! В кольцо продевается <b>любой ОДИН из двух силовых проводов</b>, идущих на ТЭН (фазный или нулевой — ток в них одинаковый). Главное — не продевать весь кабель из двух проводов сразу, иначе покажет 0 Вт.
+  </div><h2>3. Как работают алгоритмы: объясняем простым языком</h2>
+
+  <div class="card">
+    <h3>🧪 Режим 1: Ректификация (Получение чистого спирта 96.6%)</h3>
+    <p>Процесс разбит на 5 автоматических шагов, чтобы не пропустить вредные фракции («головы» и «хвосты»):</p>
+    <ol>
+      <li><b>Разгон куба:</b> Включаются сразу оба ТЭНа (основной + разгонный <code>IO2</code>) на 100%, чтобы быстро нагреть холодный куб. Когда температура в кубе доходит до порога отключения разгона (обычно <code>76.0 °C</code>, перед самым закипанием), разгонный ТЭН навсегда отключается, а основной переходит на рабочую предзахлёбную мощность (например, <code>1800 Вт</code>).</li>
+      <li><b>Стабилизация колонны («Работа на себя»):</b> При нагреве куба до <code>65 °C</code> автоматически открывается клапан воды охлаждения. Клапан отбора при этом закрыт: весь спирт испаряется, конденсируется в дефлегматоре и стекает обратно в насадку. За заданное время (обычно <code>15–20 мин</code>) фракции внутри колонны выстраиваются по этажам, и автоматика запоминает эталонную температуру <b>Низа царги</b>.</li>
+      <li><b>Отбор «Голов» (легких вредных примесей):</b> Клапан отбора начинает открываться короткими импульсами с малой скоростью (например, <code>10–15%</code> — покапельно). По истечении таймера голов автоматика закрывает клапан и подаёт сигнал <b>«Смените тару»</b> (ожидает нажатия кнопки <code>⏭️ Следующий этап</code> в телефоне или физической кнопки на корпусе).</li>
+      <li><b>Отбор «Тела» (алгоритм «Старт-Стоп» + Декремент):</b> Основной этап. Клапан работает со скоростью тела (например, <code>45%</code>). Как только спирта в кубе остаётся мало, сивушные масла («хвосты») начинают подниматься вверх по царге, и температура в <b>Низу царги</b> подскакивает на заданную дельту (например, <code>+0.15 °C</code>).
+        <ul>
+          <li>Автоматика мгновенно закрывает клапан (<b>СТОП</b>) — хвосты запираются и стекают обратно в куб.</li>
+          <li>Одновременно срабатывает <b>ДЕКРЕМЕНТ</b>: контроллер сам уменьшает скорость отбора (например, с <code>45%</code> до <code>40%</code>), чтобы не осушать колонну.</li>
+          <li>Когда температура царги опустилась обратно в норму — отбор автоматически возобновляется (<b>СТАРТ</b>).</li>
+        </ul>
+      </li>
+      <li><b>Завершение погона:</b> Когда температура в кубе достигает заданного предела (например, <code>98.5 °C</code> — спирта в кубе почти не осталось), контроллер полностью отключает ТЭНы, закрывает клапаны и сигнализирует <b>«ГОТОВО!»</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>🔥 Режим 2: Потстилл (Быстрая первая перегонка браги в спирт-сырец)</h3>
+    <p>Максимально простой и быстрый режим без разделения на фракции:</p>
+    <ul>
+      <li>На разгоне работают оба ТЭНа, при <code>65 °C</code> включается вода охлаждения.</li>
+      <li>После отключения разгонного ТЭНа основной ТЭН продолжает греть куб на полной рабочей мощности до заданной температуры в кубе (обычно <code>98.5–99.0 °C</code>), после чего всё автоматически выключается.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>🌾 Режим 3: Затирание солода / Су-вид (Температурные паузы)</h3>
+    <p>Используется для пивоварения, зерновых заторов и приготовления продуктов в вакууме:</p>
+    <ul>
+      <li>Контроллер плавно нагревает куб с помощью <b>ПИД-регулятора</b> (без перелёта по температуре) до заданной паузы (например, <code>62.0 °C</code> — мальтозная пауза) и удерживает её с точностью до <code>0.1 °C</code> в течение заданного времени, после чего отключается.</li>
+    </ul>
+  </div>
+
+  <h2>4. Встроенные защиты и экономия воды</h2>
+  <div class="card">
+    <ul>
+      <li><b>Защита по ТСА (если отключили воду в кране):</b> Датчик №6 крепится на трубку связи с атмосферой (ТСА). Пока вода охлаждения течёт, из ТСА выходит холодный воздух (<code>22–30 °C</code>). Если воду отключили или пережало шланг, горячий пар пойдёт в ТСА — как только температура там достигнет <code>45 °C</code>, автоматика за 1 секунду аварийно вырубит ТЭНы и перекроет клапаны.</li>
+      <li><b>Авто-экономия воды (Датчик №8 Вода Выход):</b> Если установить датчик на сливной шланг воды из холодильника и задать целевую температуру (например, <code>48 °C</code>), контроллер будет импульсно прикрывать клапан воды <code>RY2</code>, не давая ледяной воде уходить в канализацию впустую.</li>
+      <li><b>Датчик уровня / протечки (вход A0):</b> При замыкании контактов в крышке банки (когда тара наполнилась) или на полу отбор ставится на паузу до смены ёмкости.</li>
+    </ul>
+  </div>
+</div>
+<script src="nav.js"></script>
+
+</body>
+</html>
