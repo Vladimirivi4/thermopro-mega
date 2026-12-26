@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThermoPRO NODE-8 — Умный дом и автоматика на базе ESP-01S + I2C</title>
+<style>
+  :root { --card:#171b22; --acc:#3b82f6; --grn:#10b981; --yel:#f59e0b; --red:#ef4444; --txt:#f3f4f6; --mut:#9ca3af; --brd:#262c36; }
+  * { box-sizing: border-box; }
+  .hero { background: var(--card); border: 1px solid var(--yel); border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+  .tag { display: inline-block; background: rgba(245,158,11,0.18); color: #fbbf24; font-weight: bold; font-size: 12px; padding: 4px 12px; border-radius: 20px; margin-bottom: 10px; }
+  h1 { margin: 0 0 10px; font-size: 25px; color: #fff; line-height: 1.25; }
+  h2 { font-size: 19px; margin: 26px 0 12px; border-left: 4px solid var(--acc); padding-left: 12px; color: #fff; }
+  .lead { color: var(--mut); font-size: 14.5px; line-height: 1.55; margin: 0 0 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid var(--brd); border-radius: 12px; padding: 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 15.5px; color: #fff; }
+  .card p { margin: 0; font-size: 13px; color: var(--mut); line-height: 1.5; }
+  .card b { color: #fff; }
+
+  /* Стили встроенного эмулятора */
+  .sim-wrap { background: #11141a; border: 1px solid var(--acc); border-radius: 14px; padding: 16px; margin-bottom: 20px; }
+  .sim-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--brd); padding-bottom: 10px; margin-bottom: 12px; }
+  .sim-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; }
+  @media (max-width: 780px) { .sim-grid { grid-template-columns: 1fr; } }
+
+  /* Виртуальный OLED 0.96" */
+  .oled-box { background: #04070d; border: 3px solid #374151; border-radius: 10px; padding: 12px; font-family: monospace; color: #38bdf8; box-shadow: inset 0 0 15px rgba(56,189,248,0.15); margin-bottom: 12px; }
+  .oled-squares { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 10px; }
+  .oled-sq { height: 14px; border: 1px solid #38bdf8; border-radius: 2px; }
+  .oled-sq.on { background: #38bdf8; }
+
+  .s-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  .s-item { background: #171b22; border: 1px solid var(--brd); border-radius: 8px; padding: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
+  .r-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .r-btn { background: #171b22; border: 1px solid #374151; border-radius: 8px; padding: 10px; cursor: pointer; transition: 0.12s; user-select: none; }
+  .r-btn.on { background: rgba(16,185,129,0.2); border-color: var(--grn); }
+  .test-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .t-btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #374151; background: #1f242e; color: #fff; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .t-btn:hover { border-color: var(--acc); }
+  .mqtt-log { background: #090b0f; border: 1px solid var(--brd); border-radius: 8px; padding: 8px; font-family: monospace; font-size: 11px; color: #10b981; margin-top: 10px; height: 74px; overflow-y: auto; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="tag">АНОНС НОВОЙ ЛИНЕЙКИ • МАКСИМУМ ВОЗМОЖНОСТЕЙ НА ESP-01S</span>
+  <h1>🏠 ThermoPRO NODE-8 — Модульный контроллер Умного Дома и котельной (I2C Plug &amp; Play)</h1>
+  <p class="lead">
+    Максимальная функциональность на самой доступной элементной базе: крошечный модуль <b>ESP-01S</b> управляет <b>8 силовыми реле</b>, читает <b>до 12 датчиков температуры DS18B20</b> на одном проводе и автоматически подхватывает премиум-модули по шине <b>I2C</b> (экран OLED, датчик влажности SHT30 и 8 физических входов для выключателей и протечек).
+  </p>
+</div>
+
+<div class="grid3">
+  <div class="card">
+    <h3>🔌 I2C Plug &amp; Play (Без перепрошивки)</h3>
+    <p>Подключите на 2 провода (<code>SDA/SCL</code>) мини-экран <b>OLED 0.96"</b>, датчик климата <b>SHT30</b> или второй расширитель <b>PCF8574 (0x21)</b> на 8 входов — контроллер сам найдёт их при старте и выведет в пульт и MQTT.</p>
+  </div>
+  <div class="card">
+    <h3>⚙️ 5 режимов на каждое из 8 реле</h3>
+    <p>Ручной (пульты и Алиса), <b>Термостат Нагрев</b>, <b>Термостат Охлаждение</b>, <b>Импульс 1 сек</b> (ворота, замок, ребут роутера) и <b>Циклический таймер</b> (автополив и вентиляция без интернета).</p>
+  </div>
+  <div class="card">
+    <h3>🏡 Home Assistant + MajorDoMo</h3>
+    <p>Полная локальная автономность без платных облаков и абонентской платы. Встроенный <b>MQTT Auto-Discovery</b> для Home Assistant и единый <b>JSON-поток</b> для MajorDoMo, Node-RED и Яндекс Алисы.</p>
+  </div>
+</div>
+
+<h2>🎮 Интерактивный стенд: протестируйте полный «Премиум-комплект»</h2>
+<div class="sim-wrap">
+  <div class="sim-hdr">
+    <div>
+      <b style="color:#fff; font-size:15px;">Виртуальный макет ThermoPRO NODE-8 (I2C: 0x20 + 0x21 + 0x3C + 0x44)</b>
+      <div style="font-size:12px; color:var(--mut);">Нажимайте на реле, физические выключатели или кнопки имитации датчиков ниже:</div>
+    </div>
+    <span style="background:rgba(16,185,129,0.2); color:#10b981; padding:4px 10px; border-radius:8px; font-size:12px; font-weight:bold;">MQTT: ЛОКАЛЬНЫЙ БРОКЕР ОК</span>
+  </div>
+
+  <div class="sim-grid">
+    <!-- ЛЕВАЯ КОЛОНКА: ВИРТУАЛЬНЫЙ OLED + ДАТЧИКИ -->
+    <div>
+      <div class="oled-box">
+        <div style="display:flex; justify-content:space-between; font-size:12px;">
+          <span>IP: 192.168.0.39</span>
+          <span>OLED 0.96" (0x3C)</span>
+        </div>
+        <div style="font-size:20px; font-weight:bold; margin-top:6px;" id="oledMain">24.5°C   46%</div>
+        <div class="oled-squares" id="oledSq"></div>
+      </div>
+
+      <div style="font-size:12px; color:var(--mut); margin-bottom:6px;"><b>🌡️ Шина 1-Wire (до 12 шт.) + Климат I2C:</b></div>
+      <div class="s-list" id="simSens"></div>
+
+      <div style="font-size:12px; color:var(--mut); margin-bottom:6px;"><b>🧪 Имитация событий на объекте:</b></div>
+      <div class="test-btns">
+        <button class="t-btn" onclick="simCoolGarage()">❄️ Остудить гараж (&lt;18°C)</button>
+        <button class="t-btn" onclick="simHeatBoiler()">🔥 Нагреть котёл (&gt;75°C)</button>
+        <button class="t-btn" onclick="simWallSwitch(0)">🔘 Нажать выключатель IN1</button>
+        <button class="t-btn" style="border-color:#ef4444; color:#fca5a5;" onclick="simSensorFault()">⚠️ Обрыв датчика гаража</button>
+      </div>
+    </div>
+    <!-- ПРАВАЯ КОЛОНКА: 8 РЕЛЕ И ЛОГ MQTT -->
+    <div>
+      <div style="font-size:12px; color:var(--mut); margin-bottom:6px;"><b>🔌 8 силовых реле (PCF8574 0x20) — кликайте для проверки:</b></div>
+      <div class="r-list" id="simRelays"></div>
+      <div class="mqtt-log" id="simLog">[MQTT] Подключено к локальному брокеру 192.168.0.105:1883 (HA Auto-Discovery OK)</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let sTemps = new Array(19.2, 64.0, 23.8, -4.5, 22.1, 48.0);
+let sNames = new Array("1. Гараж (Подогрев)", "2. Подача котла", "3. Комната", "4. Улица", "5. Погреб", "6. Бойлер ГВС");
+let rState = new Array(false, false, false, false, false, false, false, false);
+let rMeta = new Array(
+  { n: "1. Пушка Гараж",   m: "Нагрев 20.0° (FS: ВЫКЛ)" },
+  { n: "2. Насос Котла",   m: "Охлажд. 70.0° (FS: ВКЛ)" },
+  { n: "3. Привод Ворот",  m: "Импульс 1 сек (Вход IN3)" },
+  { n: "4. Полив Теплицы", m: "Цикл-таймер 30с / 60м" },
+  { n: "5. Свет Двор",     m: "Ручной / Алиса / IN5" },
+  { n: "6. Вытяжка Подвал",m: "По влажности SHT30" },
+  { n: "7. Кран Воды",     m: "Защита от протечки IN7" },
+  { n: "8. Резерв",        m: "Ручной (MQTT)" }
+);
+let faultGarage = false;
+
+function addLog(msg) {
+  let el = document.getElementById("simLog");
+  let t = new Date().toLocaleTimeString();
+  el.innerHTML = `[${t}] ${msg}<br>` + el.innerHTML;
+}
+
+function renderSim() {
+  // OLED
+  let t0 = faultGarage ? "ERR!" : (sTemps[0].toFixed(1) + "°C");
+  document.getElementById("oledMain").innerText = `${t0}   46%`;
+  let sq = "";
+  for (let i = 0; i < 8; i++) sq += `<div class="oled-sq ${rState[i] ? 'on' : ''}"></div>`;
+  document.getElementById("oledSq").innerHTML = sq;
+
+  // Датчики
+  let sh = "";
+  for (let i = 0; i < sNames.length; i++) {
+    let valStr = (i === 0 && faultGarage) ? `<b style="color:#ef4444">ОБРЫВ!</b>` : `<b style="color:#10b981">${sTemps[i].toFixed(1)}°</b>`;
+    sh += `<div class="s-item"><span>${sNames[i]}</span>${valStr}</div>`;
+  }
+  sh += `<div class="s-item" style="border-color:#3b82f6"><span>💧 SHT30 (I2C 0x44)</span><b style="color:#60a5fa">23.5° / 46%</b></div>`;
+  document.getElementById("simSens").innerHTML = sh;
+
+  // Реле
+  let rh = "";
+  for (let i = 0; i < 8; i++) {
+    rh += `<div class="r-btn ${rState[i] ? 'on' : ''}" onclick="clickRelay(${i})">
+      <div style="font-weight:bold; font-size:13px; color:#fff;">${rMeta[i].n}</div>
+      <div style="font-size:11px; color:#9ca3af; margin-top:2px;">${rMeta[i].m} • <b style="color:${rState[i] ? '#10b981' : '#9ca3af'}">${rState[i] ? 'ВКЛ' : 'ВЫКЛ'}</b></div>
+    </div>`;
+  }
+  document.getElementById("simRelays").innerHTML = rh;
+}
+
+function clickRelay(i) {
+  if (i === 2) {
+    // Импульсный режим 1 сек
+    rState[2] = true;
+    renderSim();
+    addLog(`MQTT -> ThermoNODE/relay/3/state ON (Импульс 1.0 сек)`);
+    setTimeout(() => {
+      rState[2] = false;
+      renderSim();
+      addLog(`MQTT -> ThermoNODE/relay/3/state OFF (Автоотпуск)`);
+    }, 1000);
+    return;
+  }
+  rState[i] = !rState[i];
+  renderSim();
+  addLog(`MQTT -> ThermoNODE/relay/${i+1}/state ${rState[i] ? 'ON' : 'OFF'}`);
+}
+
+function simCoolGarage() {
+  faultGarage = false;
+  sTemps[0] = 17.4;
+  rState[0] = true;
+  renderSim();
+  addLog(`🌡️ Гараж остыл до 17.4°C -> Автозапуск Реле #1 (Нагрев)`);
+}
+
+function simHeatBoiler() {
+  sTemps[1] = 76.2;
+  rState[1] = true;
+  renderSim();
+  addLog(`🔥 Котёл нагрелся до 76.2°C -> Автозапуск Реле #2 (Насос)`);
+}
+
+function simWallSwitch(ch) {
+  addLog(`🔘 Замкнут вход IN${ch+1} на PCF8574 (0x21) -> Переключение Реле #${ch+1}`);
+  clickRelay(ch);
+}
+
+function simSensorFault() {
+  faultGarage = true;
+  rState[0] = false; // Fail-Safe ВЫКЛ для нагревателя
+  renderSim();
+  addLog(`🚨 ОБРЫВ ДАТЧИКА #1! Сработал Fail-Safe: Реле #1 принудительно ВЫКЛ`);
+}
+
+renderSim();
+</script>
+<script src="nav.js"></script>
+</body>
+</html>
