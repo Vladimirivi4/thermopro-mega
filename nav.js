@@ -15,6 +15,8 @@
       children: [
         { title: "Мануал: MEGA 6-в-1", sub: "Автоклав, коптильня, бойлер", url: "manual.html" },
         { title: "Мануал: DISTILL",    sub: "Колонна, датчики, PZEM-004T", url: "distill_manual.html" }
+		{ title: "Мануал: NODE-8 (I2C)", sub: "ESP-01S, PCF8574 (0x20/0x21)", url: "node8_manual.html" }
+
       ]
     },
     { title: "Калибровка датчиков",  sub: "Методика: лёд, кипяток и барометр", url: "calib.html", badge: "", color: "" },

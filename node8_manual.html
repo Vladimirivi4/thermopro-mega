@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мануал и схемы подключения — ThermoPRO NODE-8 (ESP-01S + I2C)</title>
+<style>
+  :root { --card:#171b22; --acc:#3b82f6; --grn:#10b981; --yel:#f59e0b; --txt:#f3f4f6; --mut:#9ca3af; --brd:#262c36; }
+  * { box-sizing: border-box; }
+  .hero { background: var(--card); border: 1px solid var(--acc); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+  h1 { margin: 0 0 8px; font-size: 22px; color: #fff; }
+  h2 { font-size: 18px; margin: 24px 0 10px; border-left: 4px solid var(--acc); padding-left: 10px; color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--brd); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  p, li { font-size: 14px; color: var(--mut); line-height: 1.55; margin: 6px 0; }
+  b { color: #fff; }
+  code { background: #11141a; padding: 2px 5px; border-radius: 4px; color: var(--grn); border: 1px solid var(--brd); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { padding: 9px 10px; border: 1px solid var(--brd); text-align: left; }
+  th { background: #1f242e; color: var(--acc); }
+  .note { background: rgba(245,158,11,0.12); border-left: 3px solid var(--yel); padding: 10px 12px; border-radius: 6px; font-size: 13px; color: #fde68a; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🏠 ThermoPRO NODE-8 — Схема сборки и подключения (ESP-01S + I2C)</h1>
+  <p style="margin:0;">Инструкция по распайке базы на 8 реле, подключению второго расширителя входов (0x21), датчиков DS18B20 и интеграции в Home Assistant / MajorDoMo.</p>
+</div>
+
+<h2>1. Распиновка модуля ESP-01S</h2>
+<div class="card">
+  <table>
+    <tr><th>Пин ESP-01S</th><th>Назначение</th><th>Подключение</th></tr>
+    <tr><td><code>GPIO0</code></td><td><b>Шина I2C: SDA</b></td><td>К пину <code>SDA</code> всех I2C-модулей. Обязательна подтяжка резистором <b>4.7 кОм к +3.3 В</b> (для штатного старта чипа).</td></tr>
+    <tr><td><code>GPIO2</code></td><td><b>Шина I2C: SCL</b></td><td>К пину <code>SCL</code> всех I2C-модулей. Подтяжка резистором <b>4.7 кОм к +3.3 В</b>.</td></tr>
+    <tr><td><code>GPIO1 (TX)</code></td><td><b>Шина 1-Wire (DS18B20)</b></td><td>До <b>12 датчиков DS18B20</b> параллельно. Подтяжка <code>DATA</code> резистором <b>4.7 кОм к +3.3 В</b>.</td></tr>
+    <tr><td><code>VCC / CH_PD</code></td><td><b>Питание +3.3 В</b></td><td>Стабилизированные 3.3 В (например, модуль Hi-Link HLK-PM03). Катушки релейного блока питаются отдельно от <b>5 В</b>!</td></tr>
+  </table>
+</div>
+
+<h2>2. Адресация модулей на шине I2C (Plug &amp; Play)</h2>
+<div class="card">
+  <p>Все модули подключаются параллельно на 4 провода (<code>3.3V</code>, <code>GND</code>, <code>SDA</code>, <code>SCL</code>). Плата сама находит их при включении питания:</p>
+  <table>
+    <tr><th>Модуль</th><th>Адрес I2C</th><th>Как выставить адрес и подключить</th></tr>
+    <tr><td><b>PCF8574 №1 (8 Выходов / Реле)</b></td><td><code>0x20</code></td><td>Перемычки <code>A0, A1, A2</code> замкнуты на <b>GND (-)</b>. Ножки <code>P0..P7</code> идут на входы <code>IN1..IN8</code> релейного модуля (управление минусом).</td></tr>
+    <tr><td><b>PCF8574 №2 (8 Входов / Датчики)</b></td><td><code>0x21</code></td><td>Перемычку <b><code>A0</code> переключить на +3.3 В</b>, а <code>A1, A2</code> оставить на <b>GND (-)</b>. Кнопки, герконы и датчики протечки подключаются между <code>P0..P7</code> и <b>GND</b>.</td></tr>
+    <tr><td><b>Датчик климата SHT30</b></td><td><code>0x44</code></td><td>Адрес по умолчанию. Передаёт температуру и влажность в пульт и MQTT (<code>&lt;Топик&gt;/hum</code>).</td></tr>
+    <tr><td><b>Мини-экран OLED 0.96"</b></td><td><code>0x3C</code></td><td>Адрес по умолчанию. Выводит IP-адрес, температуру и 8 квадратиков состояния реле.</td></tr>
+  </table>
+  <div class="note">
+    💡 <b>Важно про питание реле:</b> Сама плата ESP-01S и микросхемы PCF8574 питаются от <b>3.3 В</b>, а силовой блок из 8 реле (клемма <code>JD-VCC / VCC</code>) должен питаться от <b>5 В</b> при общем минусе (<code>GND</code>).
+  </div>
+</div>
+
+<h2>3. Интеграция в Home Assistant и MajorDoMo</h2>
+<div class="card">
+  <ul>
+    <li><b>Home Assistant:</b> Включите режим <code>1</code> или <code>2</code> на вкладке <b>«Wi-Fi/MQTT»</b> и укажите IP вашего брокера Mosquitto. Все 8 реле, датчики DS18B20 и влажность SHT30 появятся в разделе <i>Настройки → Устройства и службы → MQTT</i> автоматически.</li>
+    <li><b>MajorDoMo / Node-RED / ioBroker:</b> Выберите режим <code>1</code> или <code>3</code>. Плата раз в 5 секунд публикует единый пакет в топик <code>&lt;Топик&gt;/json</code>, а также мгновенно шлёт изменения по топикам <code>&lt;Топик&gt;/relay/1..8/state</code> и <code>&lt;Топик&gt;/input/1..8</code>.</li>
+  </ul>
+</div>
+
+<script src="nav.js"></script>
+</body>
+</html>
