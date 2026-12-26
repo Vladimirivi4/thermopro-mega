@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Симулятор пульта ThermoPRO NODE-8</title>
+<style>
+  *{box-sizing:border-box;font-family:sans-serif}
+  .w{max-width:560px;margin:0 auto}
+  .c{background:#171b22;border:1px solid #262c36;border-radius:12px;padding:12px;margin-bottom:10px}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
+  .tab{padding:8px 2px;background:#171b22;border:1px solid #262c36;color:#9ca3af;border-radius:8px;font-size:11px;font-weight:bold;text-align:center;cursor:pointer}
+  .tab.act{background:#2563eb;color:#fff}
+  .rgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .rbtn{padding:12px 8px;border-radius:8px;border:1px solid #374151;background:#11141a;color:#9ca3af;font-weight:bold;cursor:pointer;text-align:left;transition:0.1s}
+  .rbtn.on{background:rgba(16,185,129,0.2);border-color:#10b981;color:#fff}
+  .sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+  .sbox{background:#0b0e13;border:1px solid #262c36;border-radius:8px;padding:8px;display:flex;justify-content:space-between;align-items:center}
+  input,select{width:100%;padding:7px;border-radius:6px;border:1px solid #374151;background:#0d1015;color:#fff;font-size:13px;margin-top:3px}
+  button.act{width:100%;padding:11px;border:none;border-radius:8px;background:#10b981;color:#fff;font-weight:bold;font-size:14px;margin-top:8px;cursor:pointer}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:4px}
+  .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+  label{font-size:11px;color:#9ca3af;display:block;margin-top:5px}
+  .rcard{border-top:1px solid #262c36;padding-top:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="w">
+  <div style="background:rgba(59,130,246,0.15);border:1px solid #3b82f6;border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px;color:#93c5fd;">
+    🎮 <b>Интерактивный симулятор реального пульта ThermoPRO NODE-8</b> — попробуйте пощёлкать реле, открыть вкладку «Автоматика» или сканировать датчики!
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <b id="hdrName">🏠 ThermoNODE_DEMO (0x20)</b>
+    <span id="hdrStat" style="font-size:11px;color:#10b981">MQTT: ОК</span>
+  </div>
+  <div class="tabs">
+    <div id="t0" class="tab act" onclick="sw(0)">🎛️ Пульт</div>
+    <div id="t1" class="tab" onclick="sw(1)">🌡️ Датчики</div>
+    <div id="t2" class="tab" onclick="sw(2)">⚙️ Автоматика</div>
+    <div id="t3" class="tab" onclick="sw(3)">📶 Wi-Fi/MQTT</div>
+  </div>
+
+  <div id="v0">
+    <div class="c"><b>🌡️ Активные датчики</b><div class="sgrid" id="liveSens" style="margin-top:8px"></div></div>
+    <div class="c"><b>🔌 Управление 8 реле (PCF8574)</b><div class="rgrid" id="relGrid" style="margin-top:8px"></div></div>
+  </div>
+
+  <div id="v1" style="display:none"><div class="c">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>🔍 Привязатор DS18B20</b><button onclick="scan()" style="background:#2563eb;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">Сканировать</button></div>
+    <div id="busInfo" style="font-size:12px;color:#10b981;margin:8px 0"></div>
+    <div id="sensSetup"></div>
+    <button class="act" onclick="saveSens()">💾 Сохранить датчики</button>
+  </div></div>
+
+  <div id="v2" style="display:none"><div class="c">
+    <b>⚙️ Режимы и автоматика 8 реле</b>
+    <div id="rulesSetup"></div>
+    <button class="act" onclick="saveRules()">💾 Сохранить правила реле</button>
+  </div></div>
+
+  <div id="v3" style="display:none"><div class="c">
+    <b>📶 Сеть и брокер MQTT (HA / MajorDoMo)</b>
+    <label>Имя устройства</label><input id="dn">
+    <label>Интеграция с Умным Домом (MQTT)</label>
+    <select id="me">
+      <option value="0">0. Отключён (локально без сервера)</option>
+      <option value="1">1. Home Assistant + MajorDoMo / JSON</option>
+      <option value="2">2. Только Home Assistant (Auto-Discovery)</option>
+      <option value="3">3. Только MajorDoMo / Node-RED (JSON)</option>
+    </select>
+    <div class="g2"><div><label>Wi-Fi SSID</label><input id="ws"></div><div><label>Wi-Fi Пароль</label><input id="wp" type="password"></div></div>
+    <div class="g2"><div><label>MQTT Сервер</label><input id="mh"></div><div><label>Порт</label><input id="mp" type="number"></div></div>
+    <div class="g2"><div><label>MQTT Логин</label><input id="mu"></div><div><label>MQTT Пароль</label><input id="mw" type="password"></div></div>
+    <label>Базовый топик MQTT</label><input id="mt">
+    <button class="act" onclick="alert('В демо-режиме настройки виртуально применены!')">💾 Сохранить и перезагрузить</button>
+  </div></div>
+</div>
+
+<script>
+// Перехватчик API для точной копии пульта NODE-8
+let simDb = {
+  dname: "ThermoNODE_DEMO", lic: 1, req: "TN-DEMO01", mqtt: 1, pcf: "0x20", rel: 5,
+  i2c: { in: 1, sht: 1, oled: 1, et: 23.5, eh: 46 },
+  sens: [
+    { n: "Гараж (Подогрев)", rom: "28FF1001000000A1", t: 19.4, cal: [0,0,100,100] },
+    { n: "Подача котла",     rom: "28FF1002000000B2", t: 64.2, cal: [0,0,100,100] },
+    { n: "Улица",            rom: "28FF1003000000C3", t: -4.8, cal: [0,0,100,100] },
+    { n: "Погреб",           rom: "28FF1004000000D4", t: 4.1,  cal: [0,0,100,100] },
+    { n: "Датчик 5", rom: "", t: -127, cal: [0,0,100,100] },
+    { n: "Датчик 6", rom: "", t: -127, cal: [0,0,100,100] },
+    { n: "Датчик 7", rom: "", t: -127, cal: [0,0,100,100] },
+    { n: "Датчик 8", rom: "", t: -127, cal: [0,0,100,100] },
+    { n: "Датчик 9", rom: "", t: -127, cal: [0,0,100,100] },
+    { n: "Датчик 10", rom: "", t: -127, cal: [0,0,100,100] },
+    { n: "Датчик 11", rom: "", t: -127, cal: [0,0,100,100] },
+    { n: "Датчик 12", rom: "", t: -127, cal: [0,0,100,100] }
+  ],
+  rules: [
+    { n: "Пушка Гараж",    m: 1, s: 0, t: 20.0, h: 0.5, fs: 0 },
+    { n: "Насос Котла",    m: 2, s: 1, t: 70.0, h: 2.0, fs: 1 },
+    { n: "Привод Ворот",   m: 3, s: 0, t: 22.0, h: 0.5, fs: 0 },
+    { n: "Полив Теплицы",  m: 4, s: 0, t: 30.0, h: 60.0, fs: 0 },
+    { n: "Свет Двор",      m: 0, s: 0, t: 22.0, h: 0.5, fs: 0 },
+    { n: "Вытяжка Подвал", m: 0, s: 0, t: 22.0, h: 0.5, fs: 0 },
+    { n: "Кран Воды",      m: 0, s: 0, t: 22.0, h: 0.5, fs: 0 },
+    { n: "Резерв",         m: 0, s: 0, t: 22.0, h: 0.5, fs: 0 }
+  ],
+  net: { me: 1, ssid: "Home_WiFi", pass: "********", mh: "192.168.0.105", mp: 1883, mu: "", mw: "", mt: "ThermoNODE_DEMO" }
+};
+
+window.fetch = function(url) {
+  let u = new URL(url, window.location.origin);
+  let p = u.pathname, q = u.searchParams;
+  if (p === "/api") return Promise.resolve(new Response(JSON.stringify(simDb)));
+  if (p === "/scan") {
+    let list = simDb.sens.filter(x => x.rom).map(x => ({ rom: x.rom, t: x.t }));
+    return Promise.resolve(new Response(JSON.stringify(list)));
+  }
+  if (p === "/rel") {
+    let c = parseInt(q.get("ch"));
+    if (simDb.rules[c].m === 3) {
+      simDb.rel |= (1 << c);
+      setTimeout(() => { simDb.rel &= ~(1 << c); load(false); }, 1000);
+    } else {
+      simDb.rel ^= (1 << c);
+    }
+    return Promise.resolve(new Response(String(simDb.rel)));
+  }
+  if (p === "/saverules") {
+    for (let i = 0; i < 8; i++) {
+      simDb.rules[i].n  = q.get("rn" + i);
+      simDb.rules[i].m  = parseInt(q.get("rm" + i));
+      simDb.rules[i].s  = parseInt(q.get("rs" + i));
+      simDb.rules[i].t  = parseFloat(q.get("rt" + i));
+      simDb.rules[i].h  = parseFloat(q.get("rh" + i));
+      simDb.rules[i].fs = parseInt(q.get("rf" + i));
+    }
+    return Promise.resolve(new Response("OK"));
+  }
+  return Promise.resolve(new Response("OK"));
+};
+
+let db = null, bus = [];
+const mLabels = ['Ручной','Нагрев','Охлажд.','Импульс 1с','Таймер'];
+
+function sw(n){
+  [0,1,2,3].forEach(i=>{
+    document.getElementById('t'+i).className=(i==n)?'tab act':'tab';
+    document.getElementById('v'+i).style.display=(i==n)?'block':'none';
+  });
+  if(n==1) scan();
+  if(n==2) renderSetup();
+  if(n==3 && db){
+    document.getElementById('me').value=db.net.me||0;
+    document.getElementById('dn').value=db.dname||'';
+    document.getElementById('ws').value=db.net.ssid||'';
+    document.getElementById('wp').value=db.net.pass||'';
+    document.getElementById('mh').value=db.net.mh||'';
+    document.getElementById('mp').value=db.net.mp||1883;
+    document.getElementById('mu').value=db.net.mu||'';
+    document.getElementById('mw').value=db.net.mw||'';
+    document.getElementById('mt').value=db.net.mt||'';
+  }
+}
+
+function load(first){
+  fetch('/api?_='+Date.now()).then(r=>r.json()).then(d=>{
+    db=d;
+    let sh='', rh='';
+    d.sens.forEach(s=>{if(s.rom)sh+=`<div class="sbox"><span>${s.n}</span><b style="color:#10b981">${s.t.toFixed(1)}°</b></div>`;});
+    sh+=`<div class="sbox" style="border-color:#3b82f6"><span>💧 Климат SHT30</span><b style="color:#60a5fa">${d.i2c.et.toFixed(1)}° / ${d.i2c.eh}%</b></div>`;
+    document.getElementById('liveSens').innerHTML=sh;
+
+    d.rules.forEach((r,i)=>{
+      let on=(d.rel>>i)&1;
+      let sub=mLabels[r.m]||'Ручной';
+      if(r.m==1||r.m==2) sub+=` ${r.t}°`;
+      if(r.m==4) sub+=` ${r.t}с / ${r.h}м`;
+      rh+=`<div class="rbtn ${on?'on':''}" onclick="tog(${i})"><div>${i+1}. ${r.n}</div><div style="font-size:11px;color:#9ca3af">${sub} • <b>${on?'ВКЛ':'ВЫКЛ'}</b></div></div>`;
+    });
+    document.getElementById('relGrid').innerHTML=rh;
+    if(first) renderSetup();
+  });
+}
+
+function tog(c){fetch('/rel?ch='+c+'&st=2&_='+Date.now()).then(()=>load(false));}
+function scan(){fetch('/scan').then(r=>r.json()).then(l=>{bus=l;let h='Найдено на шине: '+l.length+' шт.<br>';l.forEach((x,i)=>h+=`#${i+1} [${x.rom}] = <b>${x.t.toFixed(2)}°C</b><br>`);document.getElementById('busInfo').innerHTML=h;renderSetup();});}
+function updRuleUI(i){
+  let m=parseInt(document.getElementById('rm'+i).value);
+  let isT=(m==1||m==2), isC=(m==4);
+document.getElementById('rbox_'+i).style.display=(isT||isC)?'block':'none';
+document.getElementById('rsBox_'+i).style.display=isT?'block':'none';
+document.getElementById('rfBox_'+i).style.display=isT?'block':'none';
+document.getElementById('lt_'+i).innerText=isC?'Работа (сек)':'Цель (°C)';
+document.getElementById('lh_'+i).innerText=isC?'Период (мин)':'Гист. (°C)';
+}
+function renderSetup(){
+if(!db)return;
+let h='';
+db.sens.forEach((s,i)=>{
+let o=<option value="">-- Не используется --</option>;
+bus.forEach((x,idx)=>o+=<option value="${x.rom}" ${s.rom==x.rom?'selected':''}>#${idx+1} (${x.t.toFixed(1)}°) ${x.rom}</option>);
+h+=<div class="rcard"><div class="g2"><input id="sn${i}" value="${s.n}"><select id="sr${i}">${o}</select></div>;
+h+=<div class="g4"><input id="c${i}_rl" value="${s.cal[0]}"><input id="c${i}_fl" value="${s.cal[1]}"><input id="c${i}_rh" value="${s.cal[2]}"><input id="c${i}_fh" value="${s.cal[3]}"></div></div>;
+});
+document.getElementById('sensSetup').innerHTML=h;
+let rh='';
+db.rules.forEach((r,i)=>{
+let so='';db.sens.forEach((s,si)=>so+=<option value="${si}" ${r.s==si?'selected':''}>${si+1}. ${s.n}</option>);
+rh+=<div class="rcard"><div class="g2"><input id="rn${i}" value="${r.n}"><select id="rm${i}" onchange="updRuleUI(${i})">;
+rh+=<option value="0" ${r.m==0?'selected':''}>Ручной (Пульт/MQTT)</option><option value="1" ${r.m==1?'selected':''}>Термостат: Нагрев</option><option value="2" ${r.m==2?'selected':''}>Термостат: Охлаждение</option><option value="3" ${r.m==3?'selected':''}>Импульс 1 сек (Ворота)</option><option value="4" ${r.m==4?'selected':''}>Цикл-таймер (Полив)</option></select></div>;
+rh+=<div id="rbox_${i}"><div class="g2" id="rsBox_${i}"><label>Привязка к датчику</label><select id="rs${i}">${so}</select></div>;
+rh+=<div class="g3"><div><label id="lt_${i}">Цель (°C)</label><input id="rt${i}" value="${r.t}"></div><div><label id="lh_${i}">Гист. (°C)</label><input id="rh${i}" value="${r.h}"></div><div id="rfBox_${i}"><label>Обрыв датчика</label><select id="rf${i}"><option value="0" ${r.fs==0?'selected':''}>ВЫКЛ</option><option value="1" ${r.fs==1?'selected':''}>ВКЛ</option></select></div></div></div></div>;
+});
+document.getElementById('rulesSetup').innerHTML=rh;
+for(let i=0;i<8;i++) updRuleUI(i);
+}
+function saveSens(){alert('Настройки датчиков в демо-режиме применены!');}
+function saveRules(){let q='';for(let i=0;i<8;i++)q+=&rn${i}=${encodeURIComponent(document.getElementById('rn'+i).value)}&rm${i}=${document.getElementById('rm'+i).value}&rs${i}=${document.getElementById('rs'+i).value}&rt${i}=${document.getElementById('rt'+i).value}&rh${i}=${document.getElementById('rh'+i).value}&rf${i}=${document.getElementById('rf'+i).value};fetch('/saverules?'+q).then(()=>{load(true);alert('Правила реле применены!');});}
+load(true);setInterval(()=>load(false),1500);
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

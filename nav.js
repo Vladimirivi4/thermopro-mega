@@ -19,11 +19,13 @@
     },
     { title: "Калибровка датчиков",  sub: "Методика: лёд, кипяток и барометр", url: "calib.html", badge: "", color: "" },
    // { title: "Фото сборки и тестов", sub: "Хронология живых запусков", url: "gallery.html", badge: "", color: "" }
-    { title: "ESP-01 PREMIUM", sub: "Умный дом, I2C, 8 реле и MQTT", url: "ESP01_premium.html", badge: "NEW", color: "#f59e0b" }
+   { title: "ESP-01 PREMIUM",   sub: "Умный дом, I2C, 8 реле и MQTT", url: "ESP01_premium.html",   badge: "NEW",  color: "#f59e0b" },
+	{ title: "Симулятор NODE-8", sub: "Тест пульта I2C в браузере",   url: "ThermoPRO_NODE8.html", badge: "DEMO", color: "#10b981" },
+
 
 
   ];
-
+	
   const css = `
     body { margin: 0; background: #0d1015; color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .app-shell { display: flex; min-height: 100vh; }
