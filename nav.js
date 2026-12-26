@@ -21,9 +21,6 @@
    // { title: "Фото сборки и тестов", sub: "Хронология живых запусков", url: "gallery.html", badge: "", color: "" }
    { title: "ESP-01 PREMIUM",   sub: "Умный дом, I2C, 8 реле и MQTT", url: "ESP01_premium.html",   badge: "NEW",  color: "#f59e0b" },
 	{ title: "Симулятор NODE-8", sub: "Тест пульта I2C в браузере",   url: "ThermoPRO_NODE8.html", badge: "DEMO", color: "#10b981" },
-
-
-
   ];
 	
   const css = `

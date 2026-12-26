@@ -111,7 +111,9 @@ let simDb = {
 };
 
 window.fetch = function(url) {
-  let u = new URL(url, window.location.origin);
+  let u = new URL(url, "http://localhost");
+
+
   let p = u.pathname, q = u.searchParams;
   if (p === "/api") return Promise.resolve(new Response(JSON.stringify(simDb)));
   if (p === "/scan") {
@@ -197,29 +199,43 @@ document.getElementById('lt_'+i).innerText=isC?'Работа (сек)':'Цель
 document.getElementById('lh_'+i).innerText=isC?'Период (мин)':'Гист. (°C)';
 }
 function renderSetup(){
-if(!db)return;
-let h='';
-db.sens.forEach((s,i)=>{
-let o=<option value="">-- Не используется --</option>;
-bus.forEach((x,idx)=>o+=<option value="${x.rom}" ${s.rom==x.rom?'selected':''}>#${idx+1} (${x.t.toFixed(1)}°) ${x.rom}</option>);
-h+=<div class="rcard"><div class="g2"><input id="sn${i}" value="${s.n}"><select id="sr${i}">${o}</select></div>;
-h+=<div class="g4"><input id="c${i}_rl" value="${s.cal[0]}"><input id="c${i}_fl" value="${s.cal[1]}"><input id="c${i}_rh" value="${s.cal[2]}"><input id="c${i}_fh" value="${s.cal[3]}"></div></div>;
-});
-document.getElementById('sensSetup').innerHTML=h;
-let rh='';
-db.rules.forEach((r,i)=>{
-let so='';db.sens.forEach((s,si)=>so+=<option value="${si}" ${r.s==si?'selected':''}>${si+1}. ${s.n}</option>);
-rh+=<div class="rcard"><div class="g2"><input id="rn${i}" value="${r.n}"><select id="rm${i}" onchange="updRuleUI(${i})">;
-rh+=<option value="0" ${r.m==0?'selected':''}>Ручной (Пульт/MQTT)</option><option value="1" ${r.m==1?'selected':''}>Термостат: Нагрев</option><option value="2" ${r.m==2?'selected':''}>Термостат: Охлаждение</option><option value="3" ${r.m==3?'selected':''}>Импульс 1 сек (Ворота)</option><option value="4" ${r.m==4?'selected':''}>Цикл-таймер (Полив)</option></select></div>;
-rh+=<div id="rbox_${i}"><div class="g2" id="rsBox_${i}"><label>Привязка к датчику</label><select id="rs${i}">${so}</select></div>;
-rh+=<div class="g3"><div><label id="lt_${i}">Цель (°C)</label><input id="rt${i}" value="${r.t}"></div><div><label id="lh_${i}">Гист. (°C)</label><input id="rh${i}" value="${r.h}"></div><div id="rfBox_${i}"><label>Обрыв датчика</label><select id="rf${i}"><option value="0" ${r.fs==0?'selected':''}>ВЫКЛ</option><option value="1" ${r.fs==1?'selected':''}>ВКЛ</option></select></div></div></div></div>;
-});
-document.getElementById('rulesSetup').innerHTML=rh;
-for(let i=0;i<8;i++) updRuleUI(i);
+  if(!db)return;
+  let h='';
+  db.sens.forEach((s,i)=>{
+    let o=`<option value="">-- Не используется --</option>`;
+    bus.forEach((x,idx)=>o+=`<option value="${x.rom}" ${s.rom==x.rom?'selected':''}>#${idx+1} (${x.t.toFixed(1)}°) ${x.rom}</option>`);
+    h+=`<div class="rcard"><div class="g2"><input id="sn${i}" value="${s.n}"><select id="sr${i}">${o}</select></div>`;
+    h+=`<div class="g4"><input id="c${i}_rl" value="${s.cal[0]}"><input id="c${i}_fl" value="${s.cal[1]}"><input id="c${i}_rh" value="${s.cal[2]}"><input id="c${i}_fh" value="${s.cal[3]}"></div></div>`;
+  });
+  document.getElementById('sensSetup').innerHTML=h;
+
+  let rh='';
+  db.rules.forEach((r,i)=>{
+    let so='';db.sens.forEach((s,si)=>so+=`<option value="${si}" ${r.s==si?'selected':''}>${si+1}. ${s.n}</option>`);
+    rh+=`<div class="rcard"><div class="g2"><input id="rn${i}" value="${r.n}"><select id="rm${i}" onchange="updRuleUI(${i})">`;
+    rh+=`<option value="0" ${r.m==0?'selected':''}>Ручной (Пульт/MQTT)</option><option value="1" ${r.m==1?'selected':''}>Термостат: Нагрев</option><option value="2" ${r.m==2?'selected':''}>Термостат: Охлаждение</option><option value="3" ${r.m==3?'selected':''}>Импульс 1 сек (Ворота)</option><option value="4" ${r.m==4?'selected':''}>Цикл-таймер (Полив)</option></select></div>`;
+    rh+=`<div id="rbox_${i}"><div class="g2" id="rsBox_${i}"><label>Привязка к датчику</label><select id="rs${i}">${so}</select></div>`;
+    rh+=`<div class="g3"><div><label id="lt_${i}">Цель (°C)</label><input id="rt${i}" value="${r.t}"></div><div><label id="lh_${i}">Гист. (°C)</label><input id="rh${i}" value="${r.h}"></div><div id="rfBox_${i}"><label>Обрыв датчика</label><select id="rf${i}"><option value="0" ${r.fs==0?'selected':''}>ВЫКЛ</option><option value="1" ${r.fs==1?'selected':''}>ВКЛ</option></select></div></div></div></div>`;
+  });
+  document.getElementById('rulesSetup').innerHTML=rh;
+  for(let i=0;i<8;i++) updRuleUI(i);
 }
+
 function saveSens(){alert('Настройки датчиков в демо-режиме применены!');}
-function saveRules(){let q='';for(let i=0;i<8;i++)q+=&rn${i}=${encodeURIComponent(document.getElementById('rn'+i).value)}&rm${i}=${document.getElementById('rm'+i).value}&rs${i}=${document.getElementById('rs'+i).value}&rt${i}=${document.getElementById('rt'+i).value}&rh${i}=${document.getElementById('rh'+i).value}&rf${i}=${document.getElementById('rf'+i).value};fetch('/saverules?'+q).then(()=>{load(true);alert('Правила реле применены!');});}
-load(true);setInterval(()=>load(false),1500);
+function saveRules(){
+  let q='';
+  for(let i=0;i<8;i++){
+    q+=`&rn${i}=${encodeURIComponent(document.getElementById('rn'+i).value)}&rm${i}=${document.getElementById('rm'+i).value}&rs${i}=${document.getElementById('rs'+i).value}&rt${i}=${document.getElementById('rt'+i).value}&rh${i}=${document.getElementById('rh'+i).value}&rf${i}=${document.getElementById('rf'+i).value}`;
+  }
+  fetch('/saverules?'+q).then(()=>{load(true);alert('Правила реле применены!');});
+}
+
+
+window.addEventListener("load", () => {
+  load(true);
+  setInterval(() => load(false), 1500);
+});
+
 </script>
 <script src="nav.js"></script>
 </body>
