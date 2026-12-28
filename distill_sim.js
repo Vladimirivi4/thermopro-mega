@@ -219,3 +219,56 @@
     return Promise.resolve(new Response("OK"));
   };
 })();
+// =========================================================================
+// ВСТРОЕННЫЙ ЭНЕРГОМОНИТОР (РАСЧЁТ КВТ·Ч И СТОИМОСТИ ПОГОНА В СИМУЛЯТОРЕ)
+// =========================================================================
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    // Находим карточку с показаниями PZEM или верхний блок пульта
+    let targetEl = document.querySelector(".card") || document.body;
+    if (!targetEl) return;
+
+    let emBox = document.createElement("div");
+    emBox.style.cssText = "background:#111620; border:1px solid #10b981; border-radius:10px; padding:10px 12px; margin-top:10px; font-size:13px; color:#f8fafc;";
+    emBox.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <span style="color:#94a3b8;">⚡ Энергомонитор погона:</span>
+          <b id="simKwh" style="color:#38bdf8; font-size:15px; margin-left:4px;">0.000 кВт·ч</b>
+          <span style="color:#94a3b8; margin:0 4px;">•</span>
+          <b id="simCost" style="color:#34d399; font-size:15px;">0.00 ₽</b>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="font-size:11px; color:#94a3b8;">Тариф (₽):</span>
+          <input type="number" id="simTariff" value="5.40" step="0.1" style="width:65px; padding:4px 6px; border-radius:6px; border:1px solid #475569; background:#181f2c; color:#fff; font-weight:bold; font-size:12px;">
+          <button onclick="window._simKwhVal=0" style="padding:4px 8px; border-radius:6px; border:1px solid #475569; background:#263145; color:#fff; font-size:11px; cursor:pointer;">Сброс</button>
+        </div>
+      </div>
+      <div style="font-size:11px; color:#94a3b8; margin-top:5px;">
+        💡 <i>В демо-режиме счётчик идёт с ускорением ×60 (1 сек = 1 мин работы), чтобы сразу оценить затраты.</i>
+      </div>
+    `;
+    targetEl.appendChild(emBox);
+
+    window._simKwhVal = 1.420; // Начальное значение для наглядности
+
+    setInterval(() => {
+      // Берём текущую мощность из текста элемента PZEM на странице, если он есть
+      let pzemEl = document.getElementById("pzemW") || document.querySelector("[id*='pzem'], [id*='watt']");
+      let watts = 2000;
+      if (pzemEl) {
+        let m = pzemEl.innerText.match(/(\d+)/);
+        if (m) watts = parseInt(m[1]);
+      }
+      // Ускорение x60: за 1 сек прибавляем расход за 1 минуту (watts / 1000 / 60)
+      if (watts > 0) {
+        window._simKwhVal += (watts / 1000.0) / 60.0;
+      }
+      let tariff = parseFloat(document.getElementById("simTariff").value) || 5.40;
+      let cost = window._simKwhVal * tariff;
+
+      document.getElementById("simKwh").innerText = window._simKwhVal.toFixed(3) + " кВт·ч";
+      document.getElementById("simCost").innerText = cost.toFixed(2) + " ₽";
+    }, 1000);
+  }, 400);
+});
