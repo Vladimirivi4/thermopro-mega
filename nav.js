@@ -20,6 +20,8 @@
       ]
     },
     { title: "Калибровка датчиков",  sub: "Методика: лёд, кипяток и барометр", url: "calib.html", badge: "", color: "" },
+	{ title: "🧮 Калькулятор выгоды", sub: "Расчёт комплекта и разгона куба", url: "calc.html", badge: "", color: "" },
+
     //{ title: "Фото сборки и тестов", sub: "Хронология живых запусков",         url: "gallery.html", badge: "", color: "" }
   ];
 
@@ -112,9 +114,28 @@
               <span>«Делать надо своими руками!»</span>
             </div>
           </div>
-          ${linksHtml}
+    
+		         ${linksHtml}
+       <div style="margin-top:auto; padding-top:14px; border-top:1px solid #2e384d; font-size:12px; color:#94a3b8;">
+         <div style="font-weight:bold; color:#fff; margin-bottom:6px;">📬 Связь и заказ ключей:</div>
+         <div style="margin-bottom:4px;">✉️ <a href="mailto:vladimirivi061083@yandex.ru" style="color:#60a5fa; text-decoration:none;">vladimirivi061083@yandex.ru</a></div>
+         <div>🌐 <a href="https://vladimirivi4.github.io/thermopro-mega/" style="color:#34d399; text-decoration:none;">Официальный сайт КВОККА</a></div>
+       </div>
+     
+
         </aside>
-        <main class="main-area">${oldContent}</main>
+			
+		     <main class="main-area">
+       ${oldContent}
+       <footer style="margin-top:36px; padding-top:16px; border-top:1px solid #2e384d; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; font-size:12.5px; color:#94a3b8;">
+         <div>© 2026 Экосистема <b>КВОККА</b> — Умная автоматика своими руками</div>
+         <div>
+           Почта: <a href="mailto:vladimirivi061083@yandex.ru" style="color:#60a5fa; text-decoration:none;">vladimirivi061083@yandex.ru</a> • 
+           Сайт: <a href="https://vladimirivi4.github.io/thermopro-mega/" style="color:#34d399; text-decoration:none;">vladimirivi4.github.io/thermopro-mega</a>
+         </div>
+       </footer>
+     </main>
+	 
       </div>
     `;
   }

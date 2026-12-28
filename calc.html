@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор выгоды и комплектации — Экосистема КВОККА</title>
+<style>
+  :root { --card:#181f2c; --acc:#3b82f6; --grn:#10b981; --yel:#f59e0b; --red:#ef4444; --txt:#f8fafc; --mut:#94a3b8; --brd:#2e384d; }
+  * { box-sizing: border-box; }
+  .hero { background: var(--card); border: 1px solid var(--acc); border-radius: 14px; padding: 22px; margin-bottom: 18px; }
+  h1 { margin: 0 0 8px; font-size: 24px; color: #fff; }
+  .lead { margin: 0; font-size: 14px; color: var(--mut); line-height: 1.5; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  @media (max-width: 640px) { .tabs { grid-template-columns: 1fr; } }
+  .tab { padding: 13px 10px; background: var(--card); border: 1px solid var(--brd); border-radius: 12px; color: var(--mut); font-weight: bold; font-size: 14px; text-align: center; cursor: pointer; transition: 0.15s; }
+  .tab:hover { border-color: #475569; color: #fff; }
+  .tab.act { background: rgba(59,130,246,0.2); border-color: var(--acc); color: #fff; }
+
+  .card { background: var(--card); border: 1px solid var(--brd); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+  .card h3 { margin: 0 0 12px; font-size: 17px; color: #fff; }
+  .chk-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #111620; border: 1px solid var(--brd); border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+  .chk-row:hover { border-color: #475569; }
+  .chk-left { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #e2e8f0; }
+  .chk-left input { width: 18px; height: 18px; accent-color: var(--grn); cursor: pointer; }
+  .chk-price { font-weight: bold; color: var(--mut); font-size: 13.5px; }
+
+  .res-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 14px; }
+  .res-box { background: #111620; border: 1px solid var(--brd); border-radius: 10px; padding: 14px; text-align: center; }
+  .res-lbl { font-size: 12px; color: var(--mut); margin-bottom: 4px; }
+  .res-val { font-size: 22px; font-weight: 900; color: #fff; }
+  .res-win { border-color: var(--grn); background: rgba(16,185,129,0.1); }
+  .res-win .res-val { color: #34d399; }
+
+  .in-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  label { display: block; font-size: 12px; color: var(--mut); margin-bottom: 4px; }
+  input[type="number"], select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #111620; color: #fff; font-size: 15px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🧮 Калькулятор выгоды и комплектации «КВОККА»</h1>
+  <p class="lead">Выберите нужную линейку автоматики, отметьте задачи и сравните стоимость сборки своими руками с ценами готовых магазинных блоков.</p>
+</div>
+
+<div class="tabs">
+  <div id="ct0" class="tab act" onclick="setCalcTab(0)">🔥 КВОККА ThermoPRO (6-в-1)</div>
+  <div id="ct1" class="tab" onclick="setCalcTab(1)">🧪 КВОККА Distill (Колонна)</div>
+  <div id="ct2" class="tab" onclick="setCalcTab(2)">🏠 КВОККА Node-8 (Умный дом)</div>
+</div>
+
+<!-- ВКЛАДКА 1: THERMOPRO 6-В-1 -->
+<div id="cv0">
+  <div class="card">
+    <h3>Отметьте приборы, которые вы планируете автоматизировать:</h3>
+    <label class="chk-row"><span class="chk-left"><input type="checkbox" class="tp-chk" data-p="6500" checked onchange="calcTP()"> 1. Автоклав (пар / вода / реторт-пакеты)</span><span class="chk-price">Заводской блок: ~6 500 ₽</span></label>
+    <label class="chk-row"><span class="chk-left"><input type="checkbox" class="tp-chk" data-p="7800" checked onchange="calcTP()"> 2. Коптильня холодного и горячего копчения</span><span class="chk-price">Заводской блок: ~7 800 ₽</span></label>
+    <label class="chk-row"><span class="chk-left"><input type="checkbox" class="tp-chk" data-p="4500" onchange="calcTP()"> 3. Духовой шкаф / Сыроварня с щупом</span><span class="chk-price">Заводской блок: ~4 500 ₽</span></label>
+    <label class="chk-row"><span class="chk-left"><input type="checkbox" class="tp-chk" data-p="3800" onchange="calcTP()"> 4. Сушилка / Дегидратор для овощей и мяса</span><span class="chk-price">Заводской блок: ~3 800 ₽</span></label>
+    <label class="chk-row"><span class="chk-left"><input type="checkbox" class="tp-chk" data-p="3200" onchange="calcTP()"> 5. Умный бойлер / Подогрев купели</span><span class="chk-price">Заводской блок: ~3 200 ₽</span></label>
+    <label class="chk-row"><span class="chk-left"><input type="checkbox" class="tp-chk" data-p="3500" onchange="calcTP()"> 6. Точный термостат / Инкубатор / Гараж</span><span class="chk-price">Заводской блок: ~3 500 ₽</span></label>
+
+    <div class="res-grid">
+      <div class="res-box"><div class="res-lbl">Отдельные блоки в магазине</div><div class="res-val" id="tpShop">14 300 ₽</div></div>
+      <div class="res-box"><div class="res-lbl">Сборка КВОККА ThermoPRO</div><div class="res-val" style="color:#60a5fa;">~2 800 ₽</div></div>
+      <div class="res-box res-win"><div class="res-lbl">Ваша чистая экономия</div><div class="res-val" id="tpSave">11 500 ₽</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ВКЛАДКА 2: DISTILL -->
+<div id="cv1" style="display:none">
+  <div class="card">
+    <h3>⏱️ Калькулятор разгона куба двумя ТЭНами (Основной + IO2)</h3>
+    <div class="in-grid">
+      <div><label>Объём жидкости в кубе (литров):</label><input type="number" id="dVol" value="25" min="5" max="200" oninput="calcDist()"></div>
+      <div><label>Начальная температура (°C):</label><input type="number" id="dT1" value="20" min="5" max="70" oninput="calcDist()"></div>
+      <div><label>Мощность основного ТЭНа (Вт):</label><input type="number" id="dP1" value="2000" min="500" max="6000" oninput="calcDist()"></div>
+      <div><label>Разгонный ТЭН на канале IO2 (Вт):</label><input type="number" id="dP2" value="1500" min="0" max="6000" oninput="calcDist()"></div>
+    </div>
+    <div class="res-grid">
+      <div class="res-box"><div class="res-lbl">Разгон на 1 ТЭНе</div><div class="res-val" id="dTime1">52 мин</div></div>
+      <div class="res-box res-win"><div class="res-lbl">С каналом разгона IO2</div><div class="res-val" id="dTime2">30 мин</div></div>
+      <div class="res-box"><div class="res-lbl">Выигрыш времени на каждом погоне</div><div class="res-val" style="color:#fbbf24;" id="dTimeWin">-22 мин</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>💰 Сравнение стоимости автоматики для колонны</h3>
+    <div class="res-grid">
+      <div class="res-box"><div class="res-lbl">Магазинный комплект (РМ + Старт-Стоп)</div><div class="res-val" style="color:#fca5a5;">~16 500 ₽</div></div>
+      <div class="res-box"><div class="res-lbl">Сборка КВОККА Distill (с PZEM-004T)</div><div class="res-val" style="color:#60a5fa;">~3 400 ₽</div></div>
+      <div class="res-box res-win"><div class="res-lbl">Экономия на оборудовании</div><div class="res-val">13 100 ₽</div></div>
+    </div>
+  </div>
+</div>
+<!-- ВКЛАДКА 3: NODE-8 I2C -->
+<div id="cv2" style="display:none">
+  <div class="card">
+    <h3>🔌 Конструктор комплектации КВОККА Node-8 (ESP-01S + I2C)</h3>
+    <label class="chk-row"><span class="chk-left"><input type="checkbox" checked disabled> База: ESP-01S + PCF8574 (8 реле) + БП 3.3В</span><span class="chk-price">~650 ₽ (vs 4 500 ₽ в магазине)</span></label>
+    <label class="chk-row"><span class="chk-left"><input type="checkbox" class="n8-chk" data-diy="250" data-shop="2800" checked onchange="calcN8()"> + Второй PCF8574 (0x21) — 8 физических входов (кнопки/протечка)</span><span class="chk-price">+250 ₽</span></label>
+    <label class="chk-row"><span class="chk-left"><input type="checkbox" class="n8-chk" data-diy="350" data-shop="2400" checked onchange="calcN8()"> + Датчик климата SHT30 (I2C 0x44) — температура и влажность</span><span class="chk-price">+350 ₽</span></label>
+    <label class="chk-row"><span class="chk-left"><input type="checkbox" class="n8-chk" data-diy="280" data-shop="1900" onchange="calcN8()"> + Мини-экран OLED 0.96" (I2C 0x3C) на щиток</span><span class="chk-price">+280 ₽</span></label>
+    <div class="in-grid" style="margin-top:10px;">
+      <div><label>Количество датчиков DS18B20 на шине (1..12 шт.):</label><input type="number" id="n8Sens" value="4" min="1" max="12" oninput="calcN8()"></div>
+    </div>
+    <div class="res-grid">
+      <div class="res-box"><div class="res-lbl">Аналогичный комплект в магазине</div><div class="res-val" id="n8Shop">12 900 ₽</div></div>
+      <div class="res-box"><div class="res-lbl">Себестоимость деталей КВОККА</div><div class="res-val" style="color:#60a5fa;" id="n8Diy">1 850 ₽</div></div>
+      <div class="res-box res-win"><div class="res-lbl">Ваша экономия</div><div class="res-val" id="n8Save">11 050 ₽</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function setCalcTab(n) {
+  [0,1,2].forEach(i => {
+    document.getElementById('ct'+i).className = (i === n) ? 'tab act' : 'tab';
+    document.getElementById('cv'+i).style.display = (i === n) ? 'block' : 'none';
+  });
+}
+
+function calcTP() {
+  let shop = 0;
+  document.querySelectorAll('.tp-chk:checked').forEach(el => shop += parseInt(el.dataset.p));
+  let diy = 2800;
+  let save = Math.max(0, shop - diy);
+  document.getElementById('tpShop').innerText = shop.toLocaleString('ru-RU') + ' ₽';
+  document.getElementById('tpSave').innerText = save.toLocaleString('ru-RU') + ' ₽';
+}
+
+function calcDist() {
+  let vol = parseFloat(document.getElementById('dVol').value) || 25;
+  let t1  = parseFloat(document.getElementById('dT1').value) || 20;
+  let p1  = parseFloat(document.getElementById('dP1').value) || 2000;
+  let p2  = parseFloat(document.getElementById('dP2').value) || 0;
+  let dT  = Math.max(1, 78 - t1); // Разгон до 78°C
+  // Q = c * m * dT (4186 Дж / (кг*К)), КПД ~ 90%
+  let energyJ = vol * 4186 * dT;
+  let min1 = Math.round(energyJ / (p1 * 0.9 * 60));
+  let min2 = Math.round(energyJ / ((p1 + p2) * 0.9 * 60));
+  document.getElementById('dTime1').innerText = min1 + ' мин';
+  document.getElementById('dTime2').innerText = min2 + ' мин';
+  document.getElementById('dTimeWin').innerText = '-' + Math.max(0, min1 - min2) + ' мин';
+}
+
+function calcN8() {
+  let diy = 650, shop = 4500;
+  document.querySelectorAll('.n8-chk:checked').forEach(el => {
+    diy  += parseInt(el.dataset.diy);
+    shop += parseInt(el.dataset.shop);
+  });
+  let sCnt = Math.min(12, Math.max(1, parseInt(document.getElementById('n8Sens').value) || 1));
+  diy  += sCnt * 150;
+  shop += sCnt * 800;
+  document.getElementById('n8Shop').innerText = shop.toLocaleString('ru-RU') + ' ₽';
+  document.getElementById('n8Diy').innerText  = diy.toLocaleString('ru-RU') + ' ₽';
+  document.getElementById('n8Save').innerText = (shop - diy).toLocaleString('ru-RU') + ' ₽';
+}
+
+calcTP(); calcDist(); calcN8();
+</script>
+<script src="nav.js"></script>
+</body>
+</html>
