@@ -36,10 +36,13 @@ window.onload = () => {
 function loadAllData() {
   fetch("/getall").then(r => r.json()).then(d => {
     sysData = d;
-    document.getElementById("devNameHdr").innerText = "🧪 " + (d.dname || "ThermoPRO DISTILL");
+    document.getElementById("devNameHdr").innerText = "🐾 " + (d.dname || "КВОККА Distill");
     document.getElementById("cfgTsa").value = d.tsa || 45;
     document.getElementById("cfgLvl").value = d.lvl || 500;
-	    // Если прошивка собрана под один конкретный режим (bmode >= 0), скрываем остальные вкладки!
+    if (document.getElementById("inTariff") && d.tariff !== undefined) {
+      document.getElementById("inTariff").value = d.tariff;
+    }
+
     if (d.bmode !== undefined && d.bmode >= 0) {
       for (let i = 0; i < 3; i++) {
         let tb = document.getElementById("tab" + i);
@@ -320,17 +323,24 @@ function fmtTime(sec) {
   return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
 }
 
-function pollStatus() {
+
+ function pollStatus() {
   fetch("/status").then(r => r.json()).then(d => {
-    // Обновляем шапку PZEM-004T
+    // Обновляем шапку PZEM-004T и строку энергомонитора
     let ph = document.getElementById("pzemHdr");
     if (d.pzem === 1) {
-      ph.innerText = `${d.w} Вт | ${d.v} В | ${d.kwh} кВт·ч`;
+      ph.innerText = `${d.w} Вт | ${d.v} В | Всего: ${d.kwh} кВт·ч`;
       ph.style.color = "#10b981";
     } else {
       ph.innerText = "PZEM: нет связи (режим %)";
       ph.style.color = "#9ca3af";
     }
+
+    let em = document.getElementById("emLine");
+    if (em && d.skwh !== undefined) {
+      em.innerText = `⚡ Погон: ${Number(d.skwh).toFixed(3)} кВт·ч • ${Number(d.cost).toFixed(2)} ₽`;
+    }
+
 
     // Обновляем карточки активных датчиков
     d.t.forEach((val, i) => {
@@ -426,4 +436,11 @@ let q = "dn=" + encodeURIComponent(document.getElementById("wDname").value) +
 "&p=" + encodeURIComponent(document.getElementById("wPass").value) +
 "&o=" + encodeURIComponent(document.getElementById("wOta").value);
 fetch("/savewifi?" + q).then(() => alert("Настройки Wi-Fi сохранены, контроллер перезагружается..."));
+}
+function saveTariff() {
+  let t = document.getElementById("inTariff").value || 5.4;
+  fetch("/savecfg?trf=" + encodeURIComponent(t)).then(() => {
+    if (sysData) sysData.tariff = parseFloat(t);
+    alert("Тариф сохранён: " + t + " ₽/кВт·ч");
+  });
 }

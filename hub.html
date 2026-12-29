@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#181f2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>КВОККА Хаб — Единый пульт управления</title>
+<link id="pwaIcon" rel="apple-touch-icon" href="">
+<link id="pwaManifest" rel="manifest" href="">
+<style>
+  :root { --card:#181f2c; --acc:#3b82f6; --grn:#10b981; --yel:#f59e0b; --red:#ef4444; --txt:#f8fafc; --mut:#94a3b8; --brd:#2e384d; }
+  * { box-sizing: border-box; }
+  .hub-hdr { background: var(--card); border: 1px solid var(--acc); border-radius: 14px; padding: 18px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { padding: 10px 14px; border-radius: 9px; border: none; font-weight: bold; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; text-decoration: none; }
+  .btn-grn { background: var(--grn); color: #fff; }
+  .btn-acc { background: var(--acc); color: #fff; }
+  .btn-yel { background: var(--yel); color: #111; }
+  .btn-sec { background: #263145; color: #fff; border: 1px solid #475569; }
+
+  .dev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .dev-card { background: var(--card); border: 1px solid var(--brd); border-radius: 14px; padding: 16px; position: relative; transition: 0.15s; }
+  .dev-card.online { border-color: var(--grn); }
+  .dev-card.offline { border-color: #334155; opacity: 0.85; }
+  .dev-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+  .dev-badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: bold; }
+  .b-on { background: rgba(16,185,129,0.2); color: #34d399; }
+  .b-off { background: rgba(239,68,68,0.18); color: #fca5a5; }
+  .dev-metrics { background: #111620; border: 1px solid var(--brd); border-radius: 10px; padding: 10px; margin: 10px 0; font-size: 13px; min-height: 54px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .dev-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+  .panel { background: var(--card); border: 1px solid var(--brd); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .in-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; }
+  input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #111620; color: #fff; font-size: 14px; }
+  label { display: block; font-size: 11.5px; color: var(--mut); margin-bottom: 4px; }
+  .scan-log { background: #0d1118; border: 1px solid var(--brd); border-radius: 8px; padding: 10px; font-family: monospace; font-size: 12px; color: #38bdf8; margin-top: 10px; display: none; }
+</style>
+</head>
+<body>
+
+<div class="hub-hdr">
+  <div style="display:flex; align-items:center; gap:12px;">
+    <svg width="46" height="46" viewBox="0 0 72 72" fill="none" style="flex-shrink:0">
+      <path d="M24 9C31 4 41 4 48 9" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M29 14C33.5 11.2 38.5 11.2 43 14" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="18" cy="24" r="8.5" fill="#ea580c"/><circle cx="54" cy="24" r="8.5" fill="#ea580c"/>
+      <ellipse cx="36" cy="43" rx="23.5" ry="20" fill="#fb923c"/>
+      <path d="M13 29H59" stroke="#1e293b" stroke-width="4.2"/>
+      <circle cx="28" cy="28" r="8" fill="#38bdf8" stroke="#1e293b" stroke-width="3.2"/>
+      <circle cx="44" cy="28" r="8" fill="#38bdf8" stroke="#1e293b" stroke-width="3.2"/>
+      <circle cx="19.5" cy="47" r="5.2" fill="#f43f5e" opacity="0.85"/><circle cx="52.5" cy="47" r="5.2" fill="#f43f5e" opacity="0.85"/>
+      <circle cx="27" cy="41.5" r="3.2" fill="#1e293b"/><circle cx="45" cy="41.5" r="3.2" fill="#1e293b"/>
+      <ellipse cx="36" cy="46" rx="4" ry="2.5" fill="#1e293b"/>
+      <path d="M26 51.5C29 56.5 43 56.5 46 51.5" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1 style="margin:0; font-size:21px; color:#fff;">📱 КВОККА Хаб — Центр Управления</h1>
+      <div style="font-size:12.5px; color:var(--mut);">Все ваши контроллеры ThermoPRO, Distill и Node-8 на одном экране</div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button id="btnInstallPwa" class="btn btn-yel" style="display:none;" onclick="installPwa()">📲 Установить ярлык на экран</button>
+    <button class="btn btn-acc" onclick="toggleAddPanel()">➕ Добавить плату</button>
+    <button class="btn btn-grn" onclick="scanSubnet()">🔍 Найти в Wi-Fi</button>
+  </div>
+</div>
+
+<!-- ПАНЕЛЬ ДОБАВЛЕНИЯ / АВТОПОИСКА ПЛАТ -->
+<div id="addPanel" class="panel" style="display:none; border-color:var(--acc);">
+  <b style="font-size:15px; color:#fff;">➕ Добавить устройство по IP-адресу в локальной сети</b>
+  <div class="in-grid">
+    <div><label>Название (например: Котельная)</label><input id="newDevName" placeholder="Умный дом Node-8"></div>
+    <div><label>Локальный IP-адрес платы</label><input id="newDevIp" placeholder="192.168.0.39"></div>
+    <div><label>Тип контроллера</label>
+      <select id="newDevType">
+        <option value="node8">🏠 КВОККА Node-8 (ESP-01S I2C)</option>
+        <option value="mega">🔥 КВОККА ThermoPRO (6-в-1)</option>
+        <option value="distill">🧪 КВОККА Distill (Колонна)</option>
+      </select>
+    </div>
+  </div>
+  <div style="margin-top:12px; display:flex; gap:8px;">
+    <button class="btn btn-grn" onclick="addDeviceManual()">💾 Сохранить в список</button>
+    <button class="btn btn-sec" onclick="toggleAddPanel()">Закрыть</button>
+  </div>
+</div>
+
+<div id="scanBox" class="scan-log"></div>
+
+<!-- СЕТКА ПОДКЛЮЧЁННЫХ УСТРОЙСТВ -->
+<div class="dev-grid" id="devGrid"></div>
+
+<div style="background:rgba(245,158,11,0.12); border-left:3px solid var(--yel); padding:10px 14px; border-radius:8px; font-size:12.5px; color:#fde68a;">
+  💡 <b>Как поставить как приложение на телефон:</b> откройте эту страницу в браузере смартфона (Chrome / Яндекс / Safari) и нажмите <b>«Добавить на главный экран»</b> (или кнопку <b>«📲 Установить ярлык»</b> сверху). На рабочем столе появится иконка <b>КВОККА</b>, которая открывает пульт на весь экран!
+</div>
+<script>
+// 1. Генерация PWA-манифеста и иконки Квокки на лету (для установки на рабочий стол)
+(function setupPwa() {
+  const svgIcon = `<svg xmlns="http://w3.org" viewBox="0 0 72 72"><rect width="72" height="72" rx="16" fill="#181f2c"/><path d="M24 9C31 4 41 4 48 9" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M29 14C33.5 11.2 38.5 11.2 43 14" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" fill="none"/><circle cx="18" cy="24" r="8.5" fill="#ea580c"/><circle cx="54" cy="24" r="8.5" fill="#ea580c"/><ellipse cx="36" cy="43" rx="23.5" ry="20" fill="#fb923c"/><path d="M13 29H59" stroke="#1e293b" stroke-width="4.2"/><circle cx="28" cy="28" r="8" fill="#38bdf8" stroke="#1e293b" stroke-width="3.2"/><circle cx="44" cy="28" r="8" fill="#38bdf8" stroke="#1e293b" stroke-width="3.2"/><circle cx="19.5" cy="47" r="5.2" fill="#f43f5e"/><circle cx="52.5" cy="47" r="5.2" fill="#f43f5e"/><circle cx="27" cy="41.5" r="3.2" fill="#1e293b"/><circle cx="45" cy="41.5" r="3.2" fill="#1e293b"/><ellipse cx="36" cy="46" rx="4" ry="2.5" fill="#1e293b"/><path d="M26 51.5C29 56.5 43 56.5 46 51.5" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`;
+  const iconUrl = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgIcon)));
+  document.getElementById("pwaIcon").href = iconUrl;
+
+  const manifest = {
+    name: "КВОККА — Умная автоматика",
+    short_name: "КВОККА",
+    start_url: window.location.href,
+    display: "standalone",
+    background_color: "#111620",
+    theme_color: "#181f2c",
+    icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+  };
+  document.getElementById("pwaManifest").href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+})();
+
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById("btnInstallPwa").style.display = "inline-flex";
+});
+
+function installPwa() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt = null;
+  } else {
+    alert("Нажмите в меню браузера «Добавить на главный экран» — ярлык КВОККА появится на рабочем столе!");
+  }
+}
+
+// 2. Хранилище устройств пользователя (localStorage)
+let devices = JSON.parse(localStorage.getItem("quokka_devices") || "null");
+if (!devices || devices.length === 0) {
+  devices = [
+    { name: "КВОККА Node-8 (Тестовая плата)", ip: "192.168.0.39", type: "node8" }
+  ];
+  localStorage.setItem("quokka_devices", JSON.stringify(devices));
+}
+
+function saveDevices() {
+  localStorage.setItem("quokka_devices", JSON.stringify(devices));
+  renderDevices();
+}
+
+function toggleAddPanel() {
+  let p = document.getElementById("addPanel");
+  p.style.display = (p.style.display === "none") ? "block" : "none";
+}
+
+function addDeviceManual() {
+  let nm = document.getElementById("newDevName").value.trim() || "КВОККА Плата";
+  let ip = document.getElementById("newDevIp").value.trim();
+  let tp = document.getElementById("newDevType").value;
+  if (!ip) { alert("Введите IP-адрес платы (например, 192.168.0.39)"); return; }
+  devices.push({ name: nm, ip: ip, type: tp });
+  saveDevices();
+  toggleAddPanel();
+  pollAllDevices();
+}
+
+function removeDevice(idx) {
+  if (confirm("Удалить устройство «" + devices[idx].name + "» из списка?")) {
+    devices.splice(idx, 1);
+    saveDevices();
+  }
+}
+
+const typeLabels = {
+  node8:   "🏠 Node-8 (ESP-01S I2C)",
+  mega:    "🔥 ThermoPRO 6-в-1",
+  distill: "🧪 Distill (Колонна)"
+};
+
+function renderDevices() {
+  let grid = document.getElementById("devGrid");
+  if (devices.length === 0) {
+    grid.innerHTML = `<div class="panel" style="text-align:center; color:var(--mut);">Список устройств пуст. Нажмите <b>«➕ Добавить плату»</b> или <b>«🔍 Найти в Wi-Fi»</b>.</div>`;
+    return;
+  }
+  grid.innerHTML = devices.map((d, i) => `
+    <div id="dCard_${i}" class="dev-card offline">
+      <div class="dev-top">
+        <div>
+          <div style="font-weight:bold; font-size:16px; color:#fff;">${d.name}</div>
+          <div style="font-size:12px; color:#60a5fa; margin-top:2px;">${typeLabels[d.type] || d.type} • <b>${d.ip}</b></div>
+        </div>
+        <span id="dStat_${i}" class="dev-badge b-off">Поиск...</span>
+      </div>
+      <div class="dev-metrics" id="dMetr_${i}">
+        <span style="color:var(--mut);">Ожидание ответа от http://${d.ip} ...</span>
+      </div>
+      <div class="dev-actions">
+        <a href="http://${d.ip}/" target="_blank" class="btn btn-acc" style="flex:1; justify-content:center;">🎛️ Открыть пульт</a>
+        <button class="btn btn-sec" onclick="removeDevice(${i})" title="Удалить">🗑️</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+// 3. Живой опрос всех плат по локальной сети
+function pollAllDevices() {
+  devices.forEach((d, i) => {
+    let ep = (d.type === "node8") ? "/api" : "/status";
+    let ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), 1800);
+
+    fetch(`http://${d.ip}${ep}?_=${Date.now()}`, { signal: ctrl.signal })
+      .then(r => r.json())
+      .then(data => {
+        let card = document.getElementById("dCard_" + i);
+        let st   = document.getElementById("dStat_" + i);
+        let met  = document.getElementById("dMetr_" + i);
+        if (!card) return;
+
+        card.className = "dev-card online";
+        st.className = "dev-badge b-on";
+        st.innerText = "В СЕТИ (ОК)";
+
+        if (d.type === "node8") {
+          let activeS = (data.sens || []).filter(s => s.rom && s.t > -55).map(s => `${s.n}: <b>${s.t.toFixed(1)}°</b>`).join(" • ");
+          let onCnt = 0;
+          for (let b = 0; b < 8; b++) if ((data.rel >> b) & 1) onCnt++;
+          met.innerHTML = `<div>🌡️ ${activeS || "Нет датчиков"}</div><div>🔌 Активных реле: <b>${onCnt} из 8</b> • MQTT: ${data.mqtt ? "ОК" : "откл."}</div>`;
+        } else if (d.type === "distill") {
+          let tCube = (data.t && data.t[0] > -50) ? data.t[0].toFixed(1) + "°" : "--";
+          let tLow  = (data.t && data.t[1] > -50) ? data.t[1].toFixed(2) + "°" : "--";
+          met.innerHTML = `<div>🌡️ Куб: <b>${tCube}</b> • Царга: <b>${tLow}</b></div><div>⚡ Мощность: <b>${data.w || 0} Вт</b> (${data.skwh || 0} кВт·ч)</div>`;
+        } else {
+          let tMain = (data.t && data.t[0] > -50) ? data.t[0].toFixed(1) + "°" : "--";
+          met.innerHTML = `<div>🌡️ Температура: <b>${tMain}</b> • ТЭН: <b>${data.pwr || 0}%</b></div><div>⏱️ Осталось: <b>${Math.floor((data.sec || 0)/60)} мин</b></div>`;
+        }
+      })
+      .catch(() => {
+        let card = document.getElementById("dCard_" + i);
+        let st   = document.getElementById("dStat_" + i);
+        if (card) { card.className = "dev-card offline"; st.className = "dev-badge b-off"; st.innerText = "ОФФЛАЙН"; }
+      });
+  });
+}
+
+// 4. Автосканер локальной Wi-Fi подсети (192.168.0.x и 192.168.1.x)
+async function scanSubnet() {
+  let box = document.getElementById("scanBox");
+  box.style.display = "block";
+  let baseSub = prompt("Введите первые 3 числа вашей домашней сети (например, 192.168.0 или 192.168.1):", "192.168.0");
+  if (!baseSub) { box.style.display = "none"; return; }
+
+  box.innerHTML = `⏳ Сканирование сети <b>${baseSub}.1..254</b> на наличие плат КВОККА (займёт ~4 сек)...`;
+  let found = 0;
+
+  const checkIp = async (ip) => {
+    try {
+      let c = new AbortController();
+      setTimeout(() => c.abort(), 1200);
+      let r = await fetch(`http://${ip}/api?_=${Date.now()}`, { signal: c.signal });
+      let j = await r.json();
+      if (j && j.dname) {
+        found++;
+        if (!devices.some(x => x.ip === ip)) {
+          devices.push({ name: j.dname, ip: ip, type: "node8" });
+        }
+        box.innerHTML += `<br>✅ Найдено: <b>${j.dname}</b> (${ip})`;
+      }
+    } catch (e) {}
+  };
+
+  let batch = [];
+  for (let i = 2; i <= 254; i++) {
+    batch.push(checkIp(`${baseSub}.${i}`));
+    if (batch.length >= 30) { await Promise.all(batch); batch = []; }
+  }
+  await Promise.all(batch);
+
+  if (found === 0) box.innerHTML += `<br>ℹ️ Новых плат в подсети ${baseSub}.x не обнаружено (проверьте, что телефон в том же Wi-Fi и открыт http://).`;
+  saveDevices();
+  pollAllDevices();
+}
+
+renderDevices();
+pollAllDevices();
+setInterval(pollAllDevices, 2500);
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

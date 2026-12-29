@@ -3,6 +3,7 @@
 // =========================================================================
 (function() {
   const projects = [
+  { title: "📱 КВОККА Хаб (Пульт)", sub: "Все платы в Wi-Fi + иконка на экран", url: "hub.html", badge: "APP", color: "#f59e0b" },
     { title: "КВОККА ThermoPRO",   sub: "6-в-1: Автоклав, Коптильня, Бойлер", url: "index.html", badge: "ХИТ", color: "#10b981" },
     { title: "Симулятор ThermoPRO",sub: "Тест пульта 6-в-1 в браузере",       url: "demo.html",  badge: "DEMO", color: "#8b5cf6" },
     { title: "КВОККА Distill",     sub: "Ректификация, Потстилл, Затирание",  url: "distill.html", badge: "NEW", color: "#3b82f6" },

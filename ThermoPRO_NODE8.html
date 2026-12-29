@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Симулятор пульта ThermoPRO NODE-8</title>
+<meta name="theme-color" content="#181f2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link id="pIc" rel="apple-touch-icon" href="">
+<link id="pMn" rel="manifest" href="">
+
 <style>
 body{background:#0d1015;color:#f3f4f6;margin:0;padding:10px}
   *{box-sizing:border-box;font-family:sans-serif}
@@ -32,10 +37,29 @@ body{background:#0d1015;color:#f3f4f6;margin:0;padding:10px}
     🎮 <b>Интерактивный симулятор реального пульта ThermoPRO NODE-8</b> — попробуйте пощёлкать реле, открыть вкладку «Автоматика» или сканировать датчики!
   </div>
 
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <b id="hdrName">🏠 ThermoNODE_DEMO (0x20)</b>
-    <span id="hdrStat" style="font-size:11px;color:#10b981">MQTT: ОК</span>
+  <  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;background:#171b22;padding:8px 10px;border-radius:10px;border:1px solid #262c36">
+    <div style="display:flex;align-items:center;gap:8px">
+      <svg width="34" height="34" viewBox="0 0 72 72" fill="none" style="flex-shrink:0">
+        <path d="M24 9C31 4 41 4 48 9" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M29 14C33.5 11.2 38.5 11.2 43 14" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="18" cy="24" r="8.5" fill="#ea580c"/><circle cx="54" cy="24" r="8.5" fill="#ea580c"/>
+        <ellipse cx="36" cy="43" rx="23.5" ry="20" fill="#fb923c"/>
+        <path d="M13 29H59" stroke="#1e293b" stroke-width="4.2"/>
+        <circle cx="28" cy="28" r="8" fill="#38bdf8" stroke="#1e293b" stroke-width="3.2"/>
+        <circle cx="44" cy="28" r="8" fill="#38bdf8" stroke="#1e293b" stroke-width="3.2"/>
+        <circle cx="19.5" cy="47" r="5.2" fill="#f43f5e"/><circle cx="52.5" cy="47" r="5.2" fill="#f43f5e"/>
+        <circle cx="27" cy="41.5" r="3.2" fill="#1e293b"/><circle cx="45" cy="41.5" r="3.2" fill="#1e293b"/>
+        <ellipse cx="36" cy="46" rx="4" ry="2.5" fill="#1e293b"/>
+        <path d="M26 51.5C29 56.5 43 56.5 46 51.5" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <b id="hdrName" style="font-size:14px;color:#fff;display:block">🐾 КВОККА Node-8 (DEMO)</b>
+        <span id="hdrStat" style="font-size:11px;color:#10b981">MQTT: ОК</span>
+      </div>
+    </div>
+    <button onclick="addHome()" style="background:#f59e0b;color:#111;border:none;border-radius:6px;padding:5px 8px;font-weight:bold;font-size:11px;cursor:pointer">📲 На экран</button>
   </div>
+
   <div class="tabs">
     <div id="t0" class="tab act" onclick="sw(0)">🎛️ Пульт</div>
     <div id="t1" class="tab" onclick="sw(1)">🌡️ Датчики</div>
@@ -275,6 +299,16 @@ window.addEventListener("load", () => {
   load(true);
   setInterval(() => load(false), 1500);
 });
+
+(function(){
+  const svg=`<svg xmlns="http://w3.org" viewBox="0 0 72 72"><rect width="72" height="72" rx="16" fill="#181f2c"/><path d="M24 9C31 4 41 4 48 9" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" fill="none"/><circle cx="18" cy="24" r="8.5" fill="#ea580c"/><circle cx="54" cy="24" r="8.5" fill="#ea580c"/><ellipse cx="36" cy="43" rx="23.5" ry="20" fill="#fb923c"/><path d="M13 29H59" stroke="#1e293b" stroke-width="4.2"/><circle cx="28" cy="28" r="8" fill="#38bdf8" stroke="#1e293b" stroke-width="3.2"/><circle cx="44" cy="28" r="8" fill="#38bdf8" stroke="#1e293b" stroke-width="3.2"/><circle cx="27" cy="41.5" r="3.2" fill="#1e293b"/><circle cx="45" cy="41.5" r="3.2" fill="#1e293b"/><path d="M26 51.5C29 56.5 43 56.5 46 51.5" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`;
+  const u="data:image/svg+xml;base64,"+btoa(svg);
+  if(document.getElementById('pIc'))document.getElementById('pIc').href=u;
+  const m={name:"КВОККА Node-8",short_name:"КВОККА",start_url:window.location.href,display:"standalone",background_color:"#0d1015",theme_color:"#181f2c",icons:[{src:u,sizes:"192x192",type:"image/svg+xml"}]};
+  if(document.getElementById('pMn'))document.getElementById('pMn').href="data:application/manifest+json;charset=utf-8,"+encodeURIComponent(JSON.stringify(m));
+})();
+function addHome(){alert("Чтобы вынести пульт на рабочий стол:\n• Android: ⋮ -> «Добавить на гл. экран»\n• iPhone: «Поделиться» -> «На экран Домой»");}
+
 </script>
 <script src="nav.js"></script>
 </body>
