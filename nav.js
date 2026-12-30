@@ -1,11 +1,7 @@
 // =========================================================================
 // ЕДИНОЕ МЕНЮ ЭКОСИСТЕМЫ «КВОККА» С РАСКРЫВАЮЩИМСЯ СПИСКОМ МАНУАЛОВ
 // =========================================================================
-  const fav = document.createElement("link");
-  fav.rel = "icon";
-  fav.href = "data:image/svg+xml;base64," + btoa(logoSvg.replace('width="54" height="54"', 'xmlns="http://w3.org" width="64" height="64"'));
-  document.head.appendChild(fav);
-
+  
 (function() {
   const projects = [
   { title: "📱 КВОККА Хаб (Пульт)", sub: "Все платы в Wi-Fi + иконка на экран", url: "hub.html", badge: "APP", color: "#f59e0b" },
@@ -34,6 +30,10 @@
 
   const logoSvg = `<svg width="54" height="54" viewBox="0 0 72 72" fill="none" style="flex-shrink:0; filter:drop-shadow(0 0 8px rgba(251,191,36,0.35))"><path d="M24 9C31 4 41 4 48 9" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/><path d="M29 14C33.5 11.2 38.5 11.2 43 14" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/><circle cx="18" cy="24" r="8.5" fill="#ea580c"/><circle cx="54" cy="24" r="8.5" fill="#ea580c"/><circle cx="18" cy="24" r="4" fill="#fef08a"/><circle cx="54" cy="24" r="4" fill="#fef08a"/><ellipse cx="36" cy="43" rx="23.5" ry="20" fill="#fb923c"/><ellipse cx="36" cy="41" rx="20" ry="16" fill="#fbbf24" opacity="0.55"/><path d="M13 29H59" stroke="#1e293b" stroke-width="4.2"/><circle cx="28" cy="28" r="8" fill="#38bdf8" stroke="#1e293b" stroke-width="3.2"/><circle cx="44" cy="28" r="8" fill="#38bdf8" stroke="#1e293b" stroke-width="3.2"/><path d="M25 25L30 30" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M41 25L46 30" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="19.5" cy="47" r="5.2" fill="#f43f5e" opacity="0.85"/><circle cx="52.5" cy="47" r="5.2" fill="#f43f5e" opacity="0.85"/><circle cx="27" cy="41.5" r="3.2" fill="#1e293b"/><circle cx="45" cy="41.5" r="3.2" fill="#1e293b"/><circle cx="28" cy="40.5" r="1.2" fill="#fff"/><circle cx="46" cy="40.5" r="1.2" fill="#fff"/><ellipse cx="36" cy="46" rx="4" ry="2.5" fill="#1e293b"/><path d="M26 51.5C29 56.5 43 56.5 46 51.5" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/></svg>`;
 
+const fav = document.createElement("link");
+  fav.rel = "icon";
+  fav.href = "data:image/svg+xml;base64," + btoa(logoSvg.replace('width="54" height="54"', 'xmlns="http://w3.org" width="64" height="64"'));
+  document.head.appendChild(fav);
 
   const css = `
     body { margin: 0; background: radial-gradient(circle at top right, #1b2434 0%, #111620 55%, #0d1118 100%); color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
