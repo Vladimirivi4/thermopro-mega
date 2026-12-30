@@ -145,9 +145,8 @@ const fav = document.createElement("link");
 	 
       </div>
 	  
-
-
-  // Яндекс.Метрика №116396126
+    `;
+	 // Яндекс.Метрика №116396126
   var ymUrl = ["https", "://", "mc", ".", "yandex", ".", "ru", "/metrika/tag.js"].join("");
   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
   m[i].l=1*new Date();
@@ -156,7 +155,6 @@ const fav = document.createElement("link");
   (window, document, "script", ymUrl, "ym");
   ym(116396126, "init", { clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true });
 
-    `;
   }
 
   if (document.readyState === "loading") {
