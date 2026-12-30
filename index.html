@@ -301,6 +301,20 @@ function calcTotal() {
 <script src="distill_app.js?v=1"></script>
 
 <script src="nav.js"></script>
+<script>
+fetch("https://github.com")
+  .then(r => r.json())
+  .then(rel => {
+    if (!rel.assets) return;
+    rel.assets.forEach(a => {
+      // Ищем на странице ссылки, в адресе которых есть имя файла (QuokkaHub.apk или node8_climate.bin)
+      document.querySelectorAll(`a[href*="${a.name}"]`).forEach(btn => {
+        btn.innerHTML += ` <span style="background:rgba(0,0,0,0.3); padding:2px 6px; border-radius:6px; font-size:11px; margin-left:4px;">⬇ ${a.download_count}</span>`;
+      });
+    });
+  })
+  .catch(() => {});
+</script>
 
 </body>
 </html>

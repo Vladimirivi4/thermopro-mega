@@ -32,10 +32,12 @@
   <span class="badge">🌱 СПЕЦВЕРСИЯ ПРОШИВКИ • ESP-01S + I2C</span>
   <h1>КВОККА Node-8 Climate — Климат-контроль для теплицы, аквариума и погреба</h1>
   <p class="lead">Расширенная прошивка на базе проверенного модуля <b>ESP-01S + I2C</b>. Создана для тех, кому нужен точный контроль микроклимата: поддержание температуры по средней с нескольких датчиков, управление увлажнителем и вытяжкой по SHT30, автополив по графику и контроль пропадания сети 220В.</p>
-  <div class="btn-row">
-    <a href="node8_manual.html" class="btn btn-grn">📄 Схема подключения датчиков и I2C</a>
+    <div class="btn-row">
+    <a href="Nbin/node8_climate.bin" download class="btn btn-grn">⬇️ Скачать прошивку Climate (.bin)</a>
+    <a href="node8_manual.html" class="btn btn-sec">📄 Схема подключения датчиков и I2C</a>
     <a href="ESP01_premium.html" class="btn btn-sec">🏠 Базовая версия Node-8 Home</a>
   </div>
+
 </div>
 
 <h2>🔥 Что умеет модификация «Climate / Agro»</h2>
@@ -70,5 +72,22 @@
 </div>
 
 <script src="nav.js"></script>
+
+
+<script>
+fetch("https://github.com")
+  .then(r => r.json())
+  .then(rel => {
+    if (!rel.assets) return;
+    rel.assets.forEach(a => {
+      // Ищем на странице ссылки, в адресе которых есть имя файла (QuokkaHub.apk или node8_climate.bin)
+      document.querySelectorAll(`a[href*="${a.name}"]`).forEach(btn => {
+        btn.innerHTML += ` <span style="background:rgba(0,0,0,0.3); padding:2px 6px; border-radius:6px; font-size:11px; margin-left:4px;">⬇ ${a.download_count}</span>`;
+      });
+    });
+  })
+  .catch(() => {});
+</script>
+
 </body>
 </html>
