@@ -1,6 +1,11 @@
 // =========================================================================
 // ЕДИНОЕ МЕНЮ ЭКОСИСТЕМЫ «КВОККА» С РАСКРЫВАЮЩИМСЯ СПИСКОМ МАНУАЛОВ
 // =========================================================================
+  const fav = document.createElement("link");
+  fav.rel = "icon";
+  fav.href = "data:image/svg+xml;base64," + btoa(logoSvg.replace('width="54" height="54"', 'xmlns="http://w3.org" width="64" height="64"'));
+  document.head.appendChild(fav);
+
 (function() {
   const projects = [
   { title: "📱 КВОККА Хаб (Пульт)", sub: "Все платы в Wi-Fi + иконка на экран", url: "hub.html", badge: "APP", color: "#f59e0b" },
