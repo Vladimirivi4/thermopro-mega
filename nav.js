@@ -139,8 +139,9 @@
      </main>
 	 
       </div>
-	  <!-- Yandex.Metrika counter -->
-<script type="text/javascript">
+	  
+
+
     (function(m,e,t,r,i,k,a){
         m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
         m[i].l=1*new Date();
@@ -149,9 +150,9 @@
     })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=116396126', 'ym');
 
     ym(116396126, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
-</script>
-<noscript><div><img src="https://mc.yandex.ru/watch/116396126" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-<!-- /Yandex.Metrika counter -->
+
+//<noscript><div><img src="https://mc.yandex.ru/watch/116396126" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+
     `;
   }
 
