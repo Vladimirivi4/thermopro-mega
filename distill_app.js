@@ -29,42 +29,61 @@ const stateNames = [
 
 window.onload = () => {
   loadAllData();
-  loadWifi();
-  setInterval(pollStatus, 1000);
 };
 
 function loadAllData() {
-  fetch("/getall").then(r => r.json()).then(d => {
-    sysData = d;
-    document.getElementById("devNameHdr").innerText = "🐾 " + (d.dname || "КВОККА Distill");
-    document.getElementById("cfgTsa").value = d.tsa || 45;
-    document.getElementById("cfgLvl").value = d.lvl || 500;
-    if (document.getElementById("inTariff") && d.tariff !== undefined) {
-      document.getElementById("inTariff").value = d.tariff;
-    }
+  fetch("/getall?_=" + Date.now())
+    .then(r => r.text())
+    .then(txt => {
+      let cleanTxt = txt.replace(/\uFFFD/g, "");
+      let d = JSON.parse(cleanTxt);
+      sysData = d;
 
-    if (d.bmode !== undefined && d.bmode >= 0) {
-      for (let i = 0; i < 3; i++) {
-        let tb = document.getElementById("tab" + i);
-        if (tb) tb.style.display = (i === d.bmode) ? "block" : "none";
+      let hdr = document.getElementById("devNameHdr");
+      if (hdr) hdr.innerText = "🐾 " + (d.dname || "КВОККА Distill");
+      let eTsa = document.getElementById("cfgTsa");
+      if (eTsa) eTsa.value = d.tsa || 45;
+      let eLvl = document.getElementById("cfgLvl");
+      if (eLvl) eLvl.value = d.lvl || 500;
+      let eTrf = document.getElementById("inTariff");
+      if (eTrf && d.tariff !== undefined) eTrf.value = d.tariff;
+
+      let startTab = 0;
+      if (d.bmode !== undefined && d.bmode >= 0) {
+        startTab = d.bmode;
+        for (let i = 0; i < 3; i++) {
+          let tb = document.getElementById("tab" + i);
+          if (tb) tb.style.display = (i === d.bmode) ? "block" : "none";
+        }
+        let tabsEl = document.querySelector(".tabs");
+        if (tabsEl) tabsEl.style.gridTemplateColumns = "1fr 1fr";
       }
-      document.querySelector(".tabs").style.gridTemplateColumns = "1fr 1fr";
-      switchTab(d.bmode);
-    } else {
-      switchTab(0);
-    }
 
-    renderSensorCards();
-    renderRolesSetup();
-    rebuildSlots(0);
-    updateLicPanel();
-  });
+      switchTab(startTab);
+      try { renderSensorCards(); } catch(e) {}
+      try { renderRolesSetup(); } catch(e) {}
+      try { updateLicPanel(); } catch(e) {}
+
+      if (!window._pollStarted) {
+        window._pollStarted = true;
+        loadWifi();
+        pollStatus();
+        setInterval(pollStatus, 1000);
+      }
+    })
+    .catch((err) => {
+      console.log("Retry getall:", err);
+      setTimeout(loadAllData, 800);
+    });
 }
+
+
 
 function switchTab(t) {
   for (let i = 0; i < 4; i++) {
     document.getElementById("tab" + i).className = (i === t) ? "tab act" : "tab";
   }
+
   if (t === 3) {
     document.getElementById("viewMain").style.display = "none";
     document.getElementById("viewSetup").style.display = "block";
@@ -443,4 +462,28 @@ function saveTariff() {
     if (sysData) sysData.tariff = parseFloat(t);
     alert("Тариф сохранён: " + t + " ₽/кВт·ч");
   });
+}
+
+// Генерация иконки КВОККА и манифеста для рабочего стола смартфона
+(function initAppIcon() {
+  const svg = `<svg xmlns="http://w3.org" viewBox="0 0 72 72"><rect width="72" height="72" rx="16" fill="#181f2c"/><path d="M24 9C31 4 41 4 48 9" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M29 14C33.5 11.2 38.5 11.2 43 14" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" fill="none"/><circle cx="18" cy="24" r="8.5" fill="#ea580c"/><circle cx="54" cy="24" r="8.5" fill="#ea580c"/><ellipse cx="36" cy="43" rx="23.5" ry="20" fill="#fb923c"/><path d="M13 29H59" stroke="#1e293b" stroke-width="4.2"/><circle cx="28" cy="28" r="8" fill="#38bdf8" stroke="#1e293b" stroke-width="3.2"/><circle cx="44" cy="28" r="8" fill="#38bdf8" stroke="#1e293b" stroke-width="3.2"/><circle cx="19.5" cy="47" r="5.2" fill="#f43f5e"/><circle cx="52.5" cy="47" r="5.2" fill="#f43f5e"/><circle cx="27" cy="41.5" r="3.2" fill="#1e293b"/><circle cx="45" cy="41.5" r="3.2" fill="#1e293b"/><ellipse cx="36" cy="46" rx="4" ry="2.5" fill="#1e293b"/><path d="M26 51.5C29 56.5 43 56.5 46 51.5" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`;
+  const iconUrl = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg)));
+  let ic = document.getElementById("pwaIcon");
+  if (ic) ic.href = iconUrl;
+
+  const man = {
+    name: "КВОККА Distill",
+    short_name: "КВОККА",
+    start_url: window.location.origin + "/",
+    display: "standalone",
+    background_color: "#111620",
+    theme_color: "#181f2c",
+    icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+  };
+  let mf = document.getElementById("pwaManifest");
+  if (mf) mf.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(man));
+})();
+
+function installToHome() {
+  alert("Чтобы поставить пульт на рабочий стол:\n\n• Android (Chrome / Яндекс): нажмите ⋮ (три точки вверху справа) → «Добавить на гл. экран».\n• iPhone (Safari): нажмите «Поделиться» (квадрат со стрелкой) → «На экран Домой».");
 }

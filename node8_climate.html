@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КВОККА Node-8 Climate — Умный климат для теплицы, аквариума и гроубокса</title>
+<style>
+  :root { --card:#181f2c; --acc:#3b82f6; --grn:#10b981; --yel:#f59e0b; --txt:#f8fafc; --mut:#94a3b8; --brd:#2e384d; }
+  * { box-sizing: border-box; }
+  .hero { background: var(--card); border: 1px solid var(--grn); border-radius: 16px; padding: 24px; margin-bottom: 18px; }
+  .badge { display: inline-block; background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid #10b981; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+  h1 { margin: 0 0 10px; font-size: 26px; color: #fff; }
+  .lead { margin: 0 0 18px; font-size: 15px; color: #cbd5e1; line-height: 1.55; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { padding: 12px 18px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-grn { background: var(--grn); color: #fff; }
+  .btn-sec { background: #263145; color: #fff; border: 1px solid #475569; }
+  h2 { font-size: 20px; margin: 22px 0 12px; color: #fff; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--brd); border-radius: 14px; padding: 18px; }
+  .card h3 { margin: 0 0 8px; font-size: 16.5px; color: #fff; }
+  .card p { margin: 0; font-size: 13.5px; color: var(--mut); line-height: 1.5; }
+  .spec-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; }
+  .spec-tbl td { padding: 10px; border-bottom: 1px solid var(--brd); }
+  .spec-tbl td:first-child { color: var(--mut); width: 42%; }
+  .spec-tbl td:last-child { color: #fff; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="badge">🌱 СПЕЦВЕРСИЯ ПРОШИВКИ • ESP-01S + I2C</span>
+  <h1>КВОККА Node-8 Climate — Климат-контроль для теплицы, аквариума и погреба</h1>
+  <p class="lead">Расширенная прошивка на базе проверенного модуля <b>ESP-01S + I2C</b>. Создана для тех, кому нужен точный контроль микроклимата: поддержание температуры по средней с нескольких датчиков, управление увлажнителем и вытяжкой по SHT30, автополив по графику и контроль пропадания сети 220В.</p>
+  <div class="btn-row">
+    <a href="node8_manual.html" class="btn btn-grn">📄 Схема подключения датчиков и I2C</a>
+    <a href="ESP01_premium.html" class="btn btn-sec">🏠 Базовая версия Node-8 Home</a>
+  </div>
+</div>
+
+<h2>🔥 Что умеет модификация «Climate / Agro»</h2>
+<div class="grid2">
+  <div class="card">
+    <h3>📊 Средняя температура по группе датчиков</h3>
+    <p>Подключите до <b>12 датчиков DS18B20</b> в разных точках теплицы или аквариума. Нагрев или охлаждение можно привязать как к конкретному датчику, так и к <b>средней температуре по всем активным точкам</b> (с автоматическим игнорированием отключённых).</p>
+  </div>
+  <div class="card">
+    <h3>💧 Двухсторонний гигростат по SHT30</h3>
+    <p>Цифровой датчик <b>SHT30 (I2C)</b> не боится высокой влажности и конденсата. Настройте одно реле на <b>Увлажнение</b> (включит туманогенератор при сухости), а второе — на <b>Вытяжку / Осушение</b> при избытке влаги.</p>
+  </div>
+  <div class="card">
+    <h3>⚡ Масштабируемая мощность: от 300 Вт до 3+ кВт</h3>
+    <p>Сам контроллер управляет 8 каналами. Для аквариумного грелки (300–400 Вт) хватит штатного реле, а для мощного обогрева теплицы (2–3 кВт) подключается твердотельное реле <b>SSR-40DA</b> или магнитный пускатель.</p>
+  </div>
+  <div class="card">
+    <h3>🌿 Автополив, свет и сигнализация 220В</h3>
+    <p>Встроенный <b>цикл-таймер</b> управляет клапанами полива по расписанию, счётчик <b>Uptime</b> фиксирует время непрерывной работы, а протокол <b>MQTT LWT</b> мгновенно пришлёт тревогу в Home Assistant / Алису при отключении прибора от сети 220В.</p>
+  </div>
+</div>
+
+<h2>📋 Сводная таблица возможностей</h2>
+<div class="card">
+  <table class="spec-tbl">
+    <tr><td>Контроль температуры</td><td>До 12 × DS18B20 (выбор одного датчика или средняя по всем + защита при обрыве)</td></tr>
+    <tr><td>Контроль влажности</td><td>Цифровой I2C-сенсор SHT30 (режимы «Увлажнение» и «Вытяжка» с гистерезисом)</td></tr>
+    <tr><td>Полив и освещение</td><td>Цикл-таймер (секунды работы / минуты паузы) + ручной и физический выключатели</td></tr>
+    <tr><td>Архив графиков и умный дом</td><td>MQTT Auto-Discovery для Home Assistant, MajorDoMo и Яндекс Алиса (архив за месяц/год на сервере)</td></tr>
+    <tr><td>Контроль питания и наработки</td><td>Счётчик непрерывной работы (Дни/Часы/Мин) + мгновенный статус online/offline (MQTT LWT)</td></tr>
+  </table>
+</div>
+
+<script src="nav.js"></script>
+</body>
+</html>

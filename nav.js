@@ -9,6 +9,7 @@
     { title: "КВОККА Distill",     sub: "Ректификация, Потстилл, Затирание",  url: "distill.html", badge: "NEW", color: "#3b82f6" },
     { title: "Симулятор Distill",  sub: "Тест колонны в браузере",            url: "distill_demo.html", badge: "DEMO", color: "#2563eb" },
     { title: "КВОККА Node-8",      sub: "Умный дом: ESP-01S + I2C + Алиса",   url: "ESP01_premium.html", badge: "NEW", color: "#f59e0b" },
+	{ title: "🌱 КВОККА Node-8 Climate", sub: "Теплица, аквариум, влажность SHT30", url: "node8_climate.html", badge: "AGRO", color: "#10b981" },
     { title: "Симулятор Node-8",   sub: "Тест пульта I2C в браузере",         url: "ThermoPRO_NODE8.html", badge: "DEMO", color: "#10b981" },
     {
       title: "📄 Мануалы и схемы",
